@@ -25,8 +25,19 @@ class ExtractedField(ResumeModel):
     source_references: list[SourceReference] = Field(default_factory=list)
 
 
-class WorkExperience(ResumeModel):
+class WorkExperienceItem(ResumeModel):
     """One position held by the candidate."""
+
+    original_text: Optional[str] = None
+    item_type: Literal[
+        "achievement",
+        "responsibility",
+        "project",
+        "other",
+    ]
+
+class WorkExperienceInstance(ResumeModel):
+    """One attribute of a work experience position."""
 
     company: Optional[ExtractedField]
     job_title: Optional[ExtractedField] = None
@@ -37,7 +48,6 @@ class WorkExperience(ResumeModel):
     end_date_text: Optional[ExtractedField] = None
     is_current: Optional[ExtractedField] = None
     original_text: Optional[str] = None
-    
     item_type: Literal[
         "achievement",
         "responsibility",
@@ -45,8 +55,28 @@ class WorkExperience(ResumeModel):
         "other",
     ]
 
+
 class WorkExperienceList(ResumeModel):
-    work_experience: list[WorkExperience] = Field(default_factory=list)
+    """A list of work experiences."""
+
+    work_experience: List[WorkExperienceInstance] = Field(default_factory=list)
+
+class WorkExperience(ResumeModel):
+    """One employment position held by the candidate."""
+
+    company: Optional[ExtractedField]
+    job_title: Optional[ExtractedField] = None
+    location: Optional[ExtractedField] = None
+
+    # Preserve the original date wording during initial extraction.
+    start_date_text: Optional[ExtractedField] = None
+    end_date_text: Optional[ExtractedField] = None
+    is_current: Optional[ExtractedField] = None
+    experience_in_months: Optional[int] = None
+
+    # List of achievements, responsibilities, projects, and other relevant experience statements.
+    items: List[WorkExperienceItem] = Field(default_factory=list)
+
 
 
 class Education(ResumeModel):

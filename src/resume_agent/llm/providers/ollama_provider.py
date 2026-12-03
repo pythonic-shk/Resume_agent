@@ -4,7 +4,6 @@ from ollama import chat
 from pydantic import BaseModel
 
 from resume_agent.llm.base import LLM
-from resume_agent.models.candidate import WorkExperienceList
 
 
 class OllamaProvider(LLM):

@@ -99,8 +99,8 @@ class WorkExperienceExtractor:
     12. Each record must contain the employment metadata associated
         with that experience statement:
         company, job_title, location, start_date_text, end_date_text,
-        and is_current.
-
+        ,is_current, original_text and item_type.
+ 
     13. Repeat employment metadata across records belonging to the
         same position.
 
