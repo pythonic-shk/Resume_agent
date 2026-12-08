@@ -316,4 +316,4 @@ class EducationValidator:
                 + "\n- ".join(errors)
             )
 
-        return {"education": validated_records}
+        return validated_records

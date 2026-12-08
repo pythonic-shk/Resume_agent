@@ -337,6 +337,7 @@ class SourceReferenceBuilder:
         print(result)
 
         result["source_references"] = references
+        del result["original_text"]
 
         print("result after adding source_references")
         print(result)

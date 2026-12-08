@@ -7,19 +7,26 @@ from resume_agent.extractor.profile_extractor import ProfileExtractor
 from resume_agent.extractor.work_experience_extractor import WorkExperienceExtractor
 from resume_agent.validator.contact_validator import ContactValidator
 from resume_agent.validator.profile_validator import ProfileValidator
-from resume_agent.validator.json_validator import JsonValidator
 from resume_agent.extractor.links_extractor import ProfessionalLinksExtractor
 from resume_agent.validator.links_validator import ProfessionalLinksValidator
 from resume_agent.extractor.skills_extractor import SkillsExtractor
 from resume_agent.validator.skills_validator import SkillsValidator
 from resume_agent.extractor.education_extractor import EducationExtractor
 from resume_agent.validator.education_validator import EducationValidator
+from resume_agent.validator.model_validator import ModelValidator
 from resume_agent.builder.source_reference_builder import SourceReferenceBuilder
 from resume_agent.mapper.work_experience_grouper import WorkExperienceGrouper
 from resume_agent.mapper.experience_duration_calculator import (
     ExperienceDurationCalculator,
 )
-from resume_agent.models.candidate import WorkExperienceList
+from resume_agent.models.candidate import (
+    EducationList,
+    Profile,
+    WorkExperienceList, 
+    Skills, 
+    ContactInfo,
+    ProfessionalLinkList,
+)
 
 
 
@@ -48,28 +55,30 @@ def main() -> None:
 
         # 4. Extract independent JSON fragments.
         profile_raw = profile_extractor.extract(blocks)
-        print(profile_raw)
         profile_with_references = source_reference_builder.build_profile_entity(profile_raw)
-        print("profile_with_references:")
-        print(profile_with_references)
+        profile_with_references = ModelValidator.validate(profile_with_references, Profile)
         contact_raw = contact_extractor.extract(blocks)
-        print(contact_raw)
         contact_with_references = source_reference_builder.build_contact_entity(contact_raw)
-        print("contact_with_references:")
-        print(contact_with_references)
-        print(":contact_with_references")
+        contact_with_references = ModelValidator.validate(contact_with_references, ContactInfo)
         education_raw = education_extractor.extract(blocks)
-        print(education_raw)
         education_with_references = source_reference_builder.build_education_entity(education_raw)
-        print("education_with_references:")
-        print(education_with_references)
-        print(":education_with_references")
+        education_with_references = ModelValidator.validate(education_with_references, EducationList)
         links_raw = links_extractor.extract(blocks)
+
+        print("links_raw:")
+        print(links_raw)
+        print(":links_raw")
+        links_json = ModelValidator.validate(links_raw, ProfessionalLinkList)
         skills_raw = skills_extractor.extract(blocks)
+        skills_json = ModelValidator.validate(skills_raw, Skills)
         work_experience_raw = work_experience_extractor.extract(blocks)
         print("work_experience_raw:")
         print(work_experience_raw)
-        work_extracted_data = WorkExperienceList.model_validate_json(work_experience_raw)
+        print("work_experience_raw:")
+        work_extracted_data = ModelValidator.validate(work_experience_raw, WorkExperienceList)
+        print("work_extracted_data:")
+        print(work_extracted_data)
+        print(":work_extracted_data")
         work_experiences = WorkExperienceGrouper.group(work_extracted_data)
 
         # 4. Calculate duration for each employment position.
@@ -81,16 +90,6 @@ def main() -> None:
         print(work_experiences)
         
 
-        # 5. Parse the JSON responses.
-        json_validator = JsonValidator()
-
-        profile_data = json_validator.parse(profile_with_references)
-        print('profile_data', profile_data)
-        contact_data = json_validator.parse(contact_with_references)
-        links_data = json_validator.parse(links_raw)
-        skills_data = json_validator.parse(skills_raw)
-        education_data = json_validator.parse(education_with_references)
-
         # 6. Validate each fragment.
         profile_validator = ProfileValidator()
         contact_validator = ContactValidator()
@@ -98,11 +97,11 @@ def main() -> None:
         skills_validator = SkillsValidator() 
         education_validator = EducationValidator()   
 
-        validated_profile = profile_validator.validate(profile_data)
-        validated_contact = contact_validator.validate(contact_data)
-        validated_links = links_validator.validate(links_data)
-        validated_skills_data = skills_validator.validate(skills_data)
-        validated_education_data = education_validator.validate(education_data)
+        validated_profile = profile_validator.validate(profile_with_references)
+        validated_contact = contact_validator.validate(contact_with_references)
+        validated_links = links_validator.validate(links_json)
+        validated_skills_data = skills_validator.validate(skills_json)
+        validated_education_data = education_validator.validate(education_with_references)
 
         # 7. Inspect the validated results.
         print("Profile data:")

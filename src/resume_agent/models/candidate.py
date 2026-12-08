@@ -1,6 +1,6 @@
 
 from typing import List, Literal, Optional
-from pydantic import Field
+from pydantic import Field, RootModel
 
 from resume_agent.models.base import ResumeModel
 
@@ -36,10 +36,10 @@ class WorkExperienceItem(ResumeModel):
         "other",
     ]
 
-class WorkExperienceInstance(ResumeModel):
+class WorkExperienceInstance(WorkExperienceItem):
     """One attribute of a work experience position."""
 
-    company: Optional[ExtractedField]
+    company: Optional[ExtractedField] = None
     job_title: Optional[ExtractedField] = None
     location: Optional[ExtractedField] = None
 
@@ -47,34 +47,20 @@ class WorkExperienceInstance(ResumeModel):
     start_date_text: Optional[ExtractedField] = None
     end_date_text: Optional[ExtractedField] = None
     is_current: Optional[ExtractedField] = None
-    original_text: Optional[str] = None
-    item_type: Literal[
-        "achievement",
-        "responsibility",
-        "project",
-        "other",
-    ]
 
 
-class WorkExperienceList(ResumeModel):
+class WorkExperienceList(RootModel[List[WorkExperienceInstance]]):
     """A list of work experiences."""
-
-    work_experience: List[WorkExperienceInstance] = Field(default_factory=list)
+    pass
 
 class WorkExperience(ResumeModel):
-    """One employment position held by the candidate."""
-
-    company: Optional[ExtractedField]
+    company: Optional[ExtractedField] = None
     job_title: Optional[ExtractedField] = None
     location: Optional[ExtractedField] = None
-
-    # Preserve the original date wording during initial extraction.
     start_date_text: Optional[ExtractedField] = None
     end_date_text: Optional[ExtractedField] = None
     is_current: Optional[ExtractedField] = None
     experience_in_months: Optional[int] = None
-
-    # List of achievements, responsibilities, projects, and other relevant experience statements.
     items: List[WorkExperienceItem] = Field(default_factory=list)
 
 
@@ -83,17 +69,21 @@ class Education(ResumeModel):
     """One educational qualification."""
 
     institution: Optional[ExtractedField] = None
-    degree: Optional[ExtractedField]
+    degree: Optional[ExtractedField] = None
     field_of_study: Optional[ExtractedField] = None
     start_date: Optional[ExtractedField] = None
     end_date: Optional[ExtractedField] = None
     grade: Optional[ExtractedField] = None
 
+class EducationList(RootModel[List[Education]]):
+    """A list of educational qualifications."""
+    pass
+
 
 class Certification(ResumeModel):
     """One professional certification."""
 
-    name: Optional[ExtractedField]
+    name: Optional[ExtractedField] = None
     issuer: Optional[ExtractedField] = None
     date_text: Optional[ExtractedField] = None
 
@@ -105,6 +95,10 @@ class ProfessionalLink(ResumeModel):
     url: Optional[ExtractedField] 
     description: Optional[ExtractedField] = None
 
+class ProfessionalLinkList(RootModel[List[ProfessionalLink]]):
+    """A list of professional links."""
+    pass
+
 
 class ContactInfo(ResumeModel):
     email: Optional[ExtractedField] = None
@@ -113,16 +107,15 @@ class ContactInfo(ResumeModel):
     links: list[ProfessionalLink] = Field(default_factory=list)
 
 
-class CandidateProfile(ResumeModel):
+class Profile(ResumeModel):
     full_name: Optional[ExtractedField] = None
-    contact: ContactInfo = Field(default_factory=ContactInfo)
     role: Optional[ExtractedField] = None
     original_summary: Optional[ExtractedField] = None
-    skills: list[ExtractedField] = Field(default_factory=list)
-    work_experience: list["WorkExperience"] = Field(
-        default_factory=list
-    )
-    education: list["Education"] = Field(default_factory=list)
-    certifications: list["Certification"] = Field(
-        default_factory=list
-    )
+
+class Skills(ResumeModel):
+    skills: list[str] = Field(default_factory=list)
+
+class CandidateProfile(Profile, Skills, Certification, ContactInfo):
+    """A comprehensive candidate profile containing all extracted information."""
+    work_experience: WorkExperienceList = Field(default_factory=lambda: WorkExperienceList([]))
+    education: EducationList = Field(default_factory=lambda: EducationList([]))

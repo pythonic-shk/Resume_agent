@@ -51,6 +51,4 @@ class ProfileValidator:
                     + field_name
                 )
 
-        return {
-            "profile": extracted_data
-        }
+        return extracted_data

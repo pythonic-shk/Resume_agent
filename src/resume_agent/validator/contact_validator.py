@@ -282,4 +282,4 @@ class ContactValidator:
                 + " | ".join(errors)
             )
 
-        return {"education": validated}
+        return validated

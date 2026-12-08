@@ -60,7 +60,6 @@ class ProfileExtractor:
         Return a single valid JSON object with the following structure:
 
         {
-        "profile": {
         "full_name": {
         "value": "extracted value or null",
         "original_text": "exact source text or null"
@@ -72,7 +71,6 @@ class ProfileExtractor:
         "original_summary": {
         "value": "extracted value or null",
         "original_text": "exact source text or null"
-        }
         }
         }
 
