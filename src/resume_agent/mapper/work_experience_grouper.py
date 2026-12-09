@@ -36,9 +36,6 @@ class WorkExperienceGrouper:
         groups: Dict[Tuple[str, ...], Dict[str, Any]] = {}
 
         for index, record in enumerate(extracted_data.root):
-            print("record:")
-            print(record)
-            print(":record")
             company_value = cls._get_value(record.company)
             job_title_value = cls._get_value(record.job_title)
             start_value = cls._get_value(record.start_date_text)

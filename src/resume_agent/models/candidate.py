@@ -119,3 +119,7 @@ class CandidateProfile(Profile, Skills, Certification, ContactInfo):
     """A comprehensive candidate profile containing all extracted information."""
     work_experience: WorkExperienceList = Field(default_factory=lambda: WorkExperienceList([]))
     education: EducationList = Field(default_factory=lambda: EducationList([]))
+
+class TestCompanyList(RootModel[List[str]]):
+    """A list of company names for testing purposes."""
+    pass

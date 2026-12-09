@@ -74,7 +74,7 @@ class OllamaProvider(LLM):
         messages: List[Dict[str, str]],
         response_model: Type[BaseModel],
         temperature: float = 0.1,
-        num_ctx: Optional[int] = None,
+        num_ctx: Optional[int] = 8192,
         max_tokens: Optional[int] = None,
     ) -> str:
 

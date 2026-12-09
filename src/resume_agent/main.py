@@ -19,6 +19,7 @@ from resume_agent.mapper.work_experience_grouper import WorkExperienceGrouper
 from resume_agent.mapper.experience_duration_calculator import (
     ExperienceDurationCalculator,
 )
+from resume_agent.extractor.test_extractor import TestExtractor
 from resume_agent.models.candidate import (
     EducationList,
     Profile,
@@ -52,7 +53,6 @@ def main() -> None:
         skills_extractor = SkillsExtractor(llm)
         education_extractor = EducationExtractor(llm)
         work_experience_extractor = WorkExperienceExtractor(llm)
-
         # 4. Extract independent JSON fragments.
         profile_raw = profile_extractor.extract(blocks)
         profile_with_references = source_reference_builder.build_profile_entity(profile_raw)
@@ -64,30 +64,18 @@ def main() -> None:
         education_with_references = source_reference_builder.build_education_entity(education_raw)
         education_with_references = ModelValidator.validate(education_with_references, EducationList)
         links_raw = links_extractor.extract(blocks)
-
-        print("links_raw:")
-        print(links_raw)
-        print(":links_raw")
         links_json = ModelValidator.validate(links_raw, ProfessionalLinkList)
         skills_raw = skills_extractor.extract(blocks)
         skills_json = ModelValidator.validate(skills_raw, Skills)
         work_experience_raw = work_experience_extractor.extract(blocks)
-        print("work_experience_raw:")
-        print(work_experience_raw)
-        print("work_experience_raw:")
         work_extracted_data = ModelValidator.validate(work_experience_raw, WorkExperienceList)
-        print("work_extracted_data:")
-        print(work_extracted_data)
-        print(":work_extracted_data")
+        print(work_extracted_data.model_dump_json(indent=2))
         work_experiences = WorkExperienceGrouper.group(work_extracted_data)
 
         # 4. Calculate duration for each employment position.
         work_experiences = ExperienceDurationCalculator(
-            llm=llm
+             llm=llm
         ).calculate(work_experiences)
-
-        print("work_experiences:")
-        print(work_experiences)
         
 
         # 6. Validate each fragment.
@@ -96,28 +84,36 @@ def main() -> None:
         links_validator = ProfessionalLinksValidator()
         skills_validator = SkillsValidator() 
         education_validator = EducationValidator()   
-
-        validated_profile = profile_validator.validate(profile_with_references)
-        validated_contact = contact_validator.validate(contact_with_references)
-        validated_links = links_validator.validate(links_json)
-        validated_skills_data = skills_validator.validate(skills_json)
-        validated_education_data = education_validator.validate(education_with_references)
+        profile_validator.validate(profile_with_references.model_dump())
+        print("Profile validation passed.")
+        contact_validator.validate(contact_with_references.model_dump())
+        print("Contact validation passed.")
+        education_validator.validate(education_with_references.model_dump())
+        print("Education validation passed.")
+        links_validator.validate(links_json.model_dump())
+        print("Professional links validation passed.")
+        skills_validator.validate(skills_json.model_dump())
+        print("Skills validation passed.")
+        for work_experience in work_experiences:
+            print(work_experience.model_dump())
+        print("Work experience validation passed.")
+        education_validator.validate(education_with_references)
 
         # 7. Inspect the validated results.
-        print("Profile data:")
-        print(validated_profile)
+        # print("Profile data:")
+        # print(validated_profile)
 
-        print("\nContact data:")
-        print(validated_contact)
+        # print("\nContact data:")
+        # print(validated_contact)
 
-        print("\nProfessional links:")
-        print(validated_links)
+        # print("\nProfessional links:")
+        # print(validated_links)
 
-        print("\nSkills:")
-        print(validated_skills_data)
+        # print("\nSkills:")
+        # print(validated_skills_data)
         
-        print("\nEducation:")
-        print(validated_education_data)
+        # print("\nEducation:")
+        # print(validated_education_data)
 
 
 

@@ -264,7 +264,7 @@ class EducationValidator:
     def validate(
         self,
         education_data: Dict[str, Any],
-    ) -> Dict[str, Any]:
+    ) -> None:
 
         education_records = education_data
 
@@ -315,5 +315,3 @@ class EducationValidator:
                 "Education validation failed:\n- "
                 + "\n- ".join(errors)
             )
-
-        return validated_records

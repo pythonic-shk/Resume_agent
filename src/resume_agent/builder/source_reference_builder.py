@@ -378,8 +378,6 @@ class SourceReferenceBuilder:
             entity_json = json.loads(extracted_entity)
             if not isinstance(entity_json, dict):
                 raise ValueError("Extracted entity must be a dictionary.")
-
-            entity_json = entity_json.get("profile", {})
     
             return json.dumps(self.build_entity(entity_json))
 

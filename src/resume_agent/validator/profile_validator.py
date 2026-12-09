@@ -39,16 +39,9 @@ class ProfileValidator:
                     + field_name
                 )
 
-            if "original_text" not in field_data:
-                raise ValueError(
-                    "Missing original_text for profile field: "
-                    + field_name
-                )
 
             if "source_references" not in field_data:
                 raise ValueError(
                     "Missing source_references for profile field: "
                     + field_name
                 )
-
-        return extracted_data

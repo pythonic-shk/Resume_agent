@@ -19,7 +19,6 @@ class SkillsValidator:
         if not isinstance(skills, list):
             raise ValueError("'skills' must be a list.")
 
-        validated_skills: List[str] = []
         seen = set()
 
         for index, skill in enumerate(skills):
@@ -34,13 +33,3 @@ class SkillsValidator:
                 raise ValueError(
                     "Skill at index {} must not be empty.".format(index)
                 )
-
-            # Deduplicate without treating capitalization as meaningful.
-            normalized = skill.casefold()
-
-            if normalized not in seen:
-                seen.add(normalized)
-                validated_skills.append(skill)
-
-        data["skills"] = validated_skills
-        return data

@@ -246,7 +246,7 @@ class ContactValidator:
             "validation_errors": errors,
         }
 
-    def validate(self, contact_info: Dict[str, Any]) -> Dict[str, Any]:
+    def validate(self, contact_info: Dict[str, Any]) -> None:
         if not isinstance(contact_info, dict):
             raise ValueError("Contact information must be a dictionary.")
 
@@ -281,5 +281,3 @@ class ContactValidator:
                 "Contact information validation failed: "
                 + " | ".join(errors)
             )
-
-        return validated

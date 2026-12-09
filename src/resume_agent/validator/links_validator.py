@@ -1,88 +1,146 @@
 
+import json
 from typing import Any, Dict, List
+from urllib.parse import urlparse
 
 
 class ProfessionalLinksValidator:
-    """Validate and normalize extracted professional links."""
+    """Validates professional links JSON without Pydantic models."""
 
-    REQUIRED_LINK_FIELDS = {"platform", "url", "description"}
+    @classmethod
+    def validate(cls, links: List[Dict[str, Any]]) -> None:
+        """
+        Validate professional links JSON structure.
 
-    def validate(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        if not isinstance(data, dict):
-            raise ValueError(
-                "Professional links data must be a JSON object."
-            )
+        Args:
+            links: List of professional links to validate.
 
-        if set(data.keys()) != {"links"}:
-            raise ValueError(
-                "Expected exactly one field: 'links'."
-            )
-
-        links = data["links"]
+        Returns:
+            Parsed and validated list of professional links.
+        """
 
         if not isinstance(links, list):
-            raise ValueError("'links' must be a list.")
-
-        validated_links: List[Dict[str, Any]] = []
-        seen_urls = set()
+            raise ValueError("Professional links must be a JSON array.")
 
         for index, link in enumerate(links):
-            if not isinstance(link, dict):
-                raise ValueError(
-                    "Link at index {} must be a JSON object.".format(index)
-                )
+            cls._validate_link(link, index)
 
-            if set(link.keys()) != self.REQUIRED_LINK_FIELDS:
-                raise ValueError(
-                    "Link at index {} must contain exactly: "
-                    "platform, url, description.".format(index)
-                )
+        cls._validate_duplicates(links)
 
-            platform = link["platform"]
-            url = link["url"]
-            description = link["description"]
+    @classmethod
+    def _validate_link(
+        cls,
+        link: Dict[str, Any],
+        index: int,
+    ) -> None:
 
-            # Skip links without a usable URL.
-            if not isinstance(url, str) or not url.strip():
-                continue
-
-            if not isinstance(platform, str) or not platform.strip():
-                raise ValueError(
-                    "Link platform at index {} must be a non-empty string."
-                    .format(index)
-                )
-
-            if description is not None and not isinstance(
-                description, str
-            ):
-                raise ValueError(
-                    "Link description at index {} must be a string or None."
-                    .format(index)
-                )
-
-            platform = platform.strip()
-            url = url.strip()
-            description = (
-                description.strip()
-                if isinstance(description, str)
-                else None
+        if not isinstance(link, dict):
+            raise ValueError(
+                "Professional link at index {} must be an object.".format(index)
             )
 
-            if description == "":
-                description = None
+        required_fields = {"platform", "url", "description"}
 
-            normalized_url = url.casefold().rstrip("/")
+        if set(link.keys()) != required_fields:
+            raise ValueError(
+                "Professional link at index {} must contain exactly: {}.".format(
+                    index, ", ".join(sorted(required_fields))
+                )
+            )
 
-            if normalized_url in seen_urls:
-                continue
+        for field_name in required_fields:
+            cls._validate_extracted_field(
+                link[field_name],
+                field_name,
+                index,
+            )
 
-            seen_urls.add(normalized_url)
+        url = link["url"]["value"]
 
-            validated_links.append({
-                "platform": platform,
-                "url": url,
-                "description": description,
-            })
+        if not url:
+            raise ValueError(
+                "Professional link at index {} has no URL.".format(index)
+            )
 
-        data["links"] = validated_links
-        return data
+    @staticmethod
+    def _validate_extracted_field(
+        field: Dict[str, Any],
+        field_name: str,
+        index: int,
+    ) -> None:
+
+        if not isinstance(field, dict):
+            raise ValueError(
+                "'{}' at index {} must be an object.".format(
+                    field_name, index
+                )
+            )
+
+        if set(field.keys()) != {"value", "source_references"}:
+            raise ValueError(
+                "'{}' at index {} must contain value and source_references.".format(
+                    field_name, index
+                )
+            )
+
+        value = field["value"]
+        source_references = field["source_references"]
+
+        if value is not None and not isinstance(value, str):
+            raise ValueError(
+                "'{}.value' at index {} must be a string or null.".format(
+                    field_name, index
+                )
+            )
+
+        if not isinstance(source_references, list):
+            raise ValueError(
+                "'{}.source_references' at index {} must be a list.".format(
+                    field_name, index
+                )
+            )
+
+        for reference in source_references:
+            if not isinstance(reference, dict):
+                raise ValueError(
+                    "Source reference in '{}' at index {} must be an object.".format(
+                        field_name, index
+                    )
+                )
+
+            expected_reference_fields = {
+                "document_id",
+                "section",
+                "subsection",
+                "block_id",
+                "paragraph_index",
+                "table_index",
+                "row_index",
+                "column_index",
+                "page_number",
+                "original_text",
+            }
+
+            if set(reference.keys()) != expected_reference_fields:
+                raise ValueError(
+                    "Invalid source reference structure in '{}' at index {}.".format(
+                        field_name, index
+                    )
+                )
+
+    @staticmethod
+    def _validate_duplicates(
+        links: List[Dict[str, Any]],
+    ) -> None:
+
+        seen_urls = set()
+
+        for link in links:
+            url = link["url"]["value"].strip().rstrip("/").lower()
+
+            if url in seen_urls:
+                raise ValueError(
+                    "Duplicate professional URL found: {}".format(url)
+                )
+
+            seen_urls.add(url)
