@@ -1,0 +1,116 @@
+{
+  "resume": "Shakeel_Javed_Khan_AI_Architect.pdf",
+  "as_of": "2026-12-15",
+  "sections": [
+    "profile",
+    "contact",
+    "summary",
+    "skills",
+    "work_experience",
+    "education"
+  ],
+  "profile": {
+    "name": "Shakeel Javed Khan",
+    "title": [
+      "AI Architect",
+      "AI ARCHITECT | GENERATIVE AI | AGENTIC AI | ENTERPRISE AI PLATFORMS"
+    ],
+    "total_experience_months": 115
+  },
+  "contact": {
+    "emails": [
+      "shakil.javed@gmail.com"
+    ],
+    "phones": [
+      "+91-9597674515"
+    ],
+    "links": [
+      "linkedin.com/in/shakeel-javed-khan-2b5a9823"
+    ]
+  },
+  "lists": {
+    "summary": {
+      "contains": [
+        "Senior Data and AI Architect",
+        "100M+ vectors",
+        "AI evaluation"
+      ],
+      "excludes": [
+        "Spearheaded",
+        "RAGAS"
+      ]
+    },
+    "skills": {
+      "contains": [
+        "Agentic RAG",
+        "Prompt Engineering",
+        "LLaMA 3.2 Vision",
+        "LangGraph",
+        "MCP",
+        "Oracle 23ai Vector Database",
+        "Hybrid/Semantic Search",
+        "Snowflake",
+        "Observability"
+      ],
+      "excludes": [
+        "Spearheaded",
+        "Accenture",
+        "Senior Data and AI Architect"
+      ]
+    }
+  },
+  "entries": {
+    "work_experience": [
+      {
+        "dates": "Jun 2021 - Apr 2026",
+        "contains": [
+          "Lead Data and AI Engineer",
+          "Oracle",
+          "intelligent model-routing",
+          "agent workflows"
+        ],
+        "excludes": [
+          "CAST Software"
+        ]
+      },
+      {
+        "dates": "Oct 2018 - Jun 2021",
+        "contains": [
+          "Senior Data Engineer",
+          "CAST Software",
+          "supporting production SLAs"
+        ],
+        "excludes": [
+          "Accenture",
+          "Spearheaded"
+        ]
+      },
+      {
+        "dates": "Oct 2016 - Oct 2018",
+        "contains": [
+          "Data Engineer",
+          "Accenture",
+          "web-crawling system"
+        ],
+        "excludes": [
+          "Anna University",
+          "CAST"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "dates": "2005-2009",
+        "contains": [
+          "Bachelor’s Degree",
+          "Information Technology",
+          "Anna University",
+          "Paavai Engineering College"
+        ],
+        "excludes": [
+          "Accenture"
+        ]
+      }
+    ]
+  }
+}

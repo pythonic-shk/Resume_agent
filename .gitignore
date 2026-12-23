@@ -1,3 +1,7 @@
 pyproject.toml
 .venv/
+.venv39/
 resume_agent.code-workspace
+.python-version
+*.egg-info/
+__pycache__/

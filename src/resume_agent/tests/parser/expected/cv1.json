@@ -1,0 +1,128 @@
+{
+  "resume": "cv1.pdf",
+  "as_of": "2026-12-15",
+  "sections": [
+    "profile",
+    "contact",
+    "interests",
+    "education",
+    "work_experience",
+    "skills"
+  ],
+  "profile": {
+    "name": "John Doe",
+    "title": [
+      "Founder, CTO"
+    ],
+    "total_experience_months": 50
+  },
+  "contact": {
+    "emails": [
+      "john@doe.com"
+    ],
+    "phones": [
+      "111-222-3333"
+    ],
+    "links": [
+      "linkedin.com/johndoe",
+      "johndoe.com"
+    ],
+    "address_contains": [
+      "44 Church Road",
+      "London W1W",
+      "United Kingdom"
+    ]
+  },
+  "lists": {
+    "interests": {
+      "items": [
+        "Cyber crime",
+        "Cryptography",
+        "Computer security",
+        "Artificial Intelligence"
+      ]
+    },
+    "skills": {
+      "includes": [
+        "C",
+        "C++",
+        "Python",
+        "Bash",
+        "Csh",
+        "Eclipse",
+        "Vim",
+        "GNU Linux",
+        "Windows",
+        "MATLAB",
+        "ANSYS",
+        "Solid Works",
+        "ProE",
+        "AutoCAD",
+        "LATEX"
+      ],
+      "excludes": [
+        "Founded a cyber",
+        "Institute of Cybernetics"
+      ]
+    }
+  },
+  "entries": {
+    "work_experience": [
+      {
+        "match": "Research Associate",
+        "contains": [
+          "Research Associate",
+          "Institute of Cybernetics",
+          "novel algorithm for encryption",
+          "July 2010"
+        ],
+        "excludes": [
+          "American Intelligence",
+          "Break IT"
+        ]
+      },
+      {
+        "match": "Summer Intern",
+        "contains": [
+          "Summer Intern",
+          "American Intelligence Network",
+          "cryptography team",
+          "October 2013"
+        ],
+        "excludes": [
+          "Break IT",
+          "Research Associate"
+        ]
+      },
+      {
+        "match": "Founder, CTO",
+        "contains": [
+          "Founder, CTO",
+          "Break IT in!",
+          "Managed 25+ clients",
+          "May 2013"
+        ],
+        "excludes": [
+          "Research Associate",
+          "Master of Science"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "match": "Master of Science",
+        "contains": [
+          "Master of Science",
+          "Institute of Cybernetics",
+          "Professor M Harvey",
+          "Grade Point Average: 3.8",
+          "July 2008"
+        ],
+        "excludes": [
+          "Research Associate",
+          "Break IT"
+        ]
+      }
+    ]
+  }
+}

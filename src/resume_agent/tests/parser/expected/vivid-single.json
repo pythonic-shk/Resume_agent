@@ -1,0 +1,39 @@
+{
+  "resume": "vivid-single.pdf",
+  "as_of": "2026-12-15",
+  "sections": ["profile", "contact", "summary", "work_experience", "education", "projects",
+               "skills", "languages", "certification", "links"],
+  "profile": {"name": "Sarah Chen", "title": "Senior Software Engineer", "total_experience_months": 79},
+  "contact": {
+    "emails": ["sarah.chen@example.com"],
+    "phones": ["+1 (415) 555-0142"],
+    "links": ["linkedin.com/in/sarahchen-dev", "github.com/sarahchen-dev"],
+    "links_optional": ["github.com/sarahchen-dev/promptdiff"]
+  },
+  "lists": {
+    "summary": {"contains": ["Senior software engineer with 6 years of backend experience", "gate prompt and model changes"]},
+    "projects": {"contains": ["promptdiff", "CREATOR AND MAINTAINER", "1.1k GitHub stars"], "excludes": ["PostgreSQL"]},
+    "skills": {"items": ["Python", "Go", "TypeScript", "FastAPI", "LLM Applications", "RAG", "LLM Evaluation",
+                         "Fine-tuning (LoRA)", "PyTorch", "pgvector", "PostgreSQL", "Redis", "Kafka", "AWS",
+                         "Kubernetes", "Terraform"]},
+    "languages": {"items": ["English (Native)", "Mandarin (Professional)"]},
+    "certification": {"contains": ["AWS Certified Solutions Architect - Associate"], "excludes": ["linkedin"]},
+    "links": {"items": ["linkedin.com/in/sarahchen-dev", "github.com/sarahchen-dev"]}
+  },
+  "entries": {
+    "work_experience": [
+      {"dates": "Jul 2024 - Present",
+       "contains": ["Fernway Payments", "SENIOR SOFTWARE ENGINEER", "resolves 38% of merchant tickets", "mentored 2 engineers"],
+       "excludes": ["Kestrel Health"]},
+      {"dates": "Apr 2022 - Jun 2024",
+       "contains": ["Kestrel Health", "SOFTWARE ENGINEER II", "clinical note summarizer", "12 internal services"],
+       "excludes": ["Bluepine Analytics", "Fernway"]},
+      {"dates": "Jun 2020 - Mar 2022",
+       "contains": ["Bluepine Analytics", "SOFTWARE ENGINEER", "Kafka ingestion workers", "200 enterprise customers"],
+       "excludes": ["University of Washington", "Kestrel"]}
+    ],
+    "education": [
+      {"dates": "2016 - 2020", "contains": ["University of Washington", "B.S. COMPUTER SCIENCE"], "excludes": ["Bluepine", "promptdiff"]}
+    ]
+  }
+}

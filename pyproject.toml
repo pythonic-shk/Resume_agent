@@ -1,0 +1,36 @@
+[project]
+name = "resume-agent"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=1.3.6",
+    "ollama>=0.6.5",
+    "openai>=2.48.0",
+    "pdfplumber>=0.11.8",
+    "pillow>=11.3.0",
+    "pydantic>=2.13.5",
+    "pymupdf>=1.26.5",
+    "pytesseract>=0.3.13",
+    "pytest>=8.4.2",
+]
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["src/resume_agent/tests"]
+filterwarnings = [
+    "ignore:builtin type (SwigPyPacked|SwigPyObject|swigvarlink) has no __module__ attribute:DeprecationWarning",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.7",
+]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

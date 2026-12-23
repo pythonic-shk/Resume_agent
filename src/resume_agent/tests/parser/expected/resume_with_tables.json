@@ -1,0 +1,163 @@
+{
+  "resume": "resume_with_tables.pdf",
+  "as_of": "2026-12-15",
+  "sections": [
+    "profile",
+    "contact",
+    "interests",
+    "education",
+    "work_experience",
+    "projects",
+    "achievements",
+    "skills",
+    "responsibilities",
+    "reference"
+  ],
+  "profile": {
+    "name": "Komal Kumari",
+    "title": "Web Development and Design Intern",
+    "total_experience_months": 1
+  },
+  "contact": {
+    "emails": [
+      "komal_k@ce.iitr.ac.in"
+    ],
+    "phones": [
+      "9798497916"
+    ],
+    "links": []
+  },
+  "lists": {
+    "interests": {
+      "contains": [
+        "Data Structures & Algorithm",
+        "Open Source",
+        "Frontend Development"
+      ],
+      "excludes": [
+        "B.Tech"
+      ]
+    },
+    "projects": {
+      "contains": [
+        "KnowingMe",
+        "Dezenix",
+        "MeMeZone",
+        "UI-UX Project",
+        "wireframes"
+      ],
+      "excludes": [
+        "Secured AIR",
+        "Sparks Foundation"
+      ]
+    },
+    "achievements": {
+      "contains": [
+        "AIR 61",
+        "JEE Advanced 2020",
+        "CBSE Xth",
+        "Runner-up in relay race"
+      ],
+      "excludes": [
+        "MeMeZone",
+        "Postman"
+      ]
+    },
+    "skills": {
+      "contains": [
+        "C++",
+        "JavaScript",
+        "Visual Studio Code",
+        "React.js",
+        "Postman",
+        "PantechSolutions",
+        "Hindi(SRW)"
+      ],
+      "excludes": [
+        "Secured AIR",
+        "Hackerrank"
+      ]
+    },
+    "responsibilities": {
+      "contains": [
+        "Competitive Programming",
+        "Codechef highest rating 1498",
+        "National Cadet Corps",
+        "Corporate Interaction Group",
+        "Half Marathon"
+      ],
+      "excludes": [
+        "Sudipta"
+      ]
+    },
+    "reference": {
+      "contains": [
+        "Sudipta Sarkar",
+        "Associate Professor",
+        "sudipta.sarkar@ce.iitr.ac.in",
+        "8954386690"
+      ],
+      "excludes": [
+        "Half Marathon"
+      ]
+    }
+  },
+  "entries": {
+    "work_experience": [
+      {
+        "dates": "June 2022",
+        "contains": [
+          "Web Development and Design Intern",
+          "The Sparks Foundation",
+          "MongoDB",
+          "Customer information"
+        ],
+        "excludes": [
+          "KnowingMe"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "match": "B.Tech. 2nd Year",
+        "contains": [
+          "B.Tech. 2nd Year",
+          "2022",
+          "Indian Institute of Technology, Roorkee",
+          "7.914"
+        ],
+        "excludes": [
+          "Intermediate",
+          "Matriculate"
+        ]
+      },
+      {
+        "match": "Intermediate (Class XII)",
+        "contains": [
+          "Intermediate (Class XII)",
+          "2019",
+          "BAL VIKAS VIDYALAYA",
+          "91.80"
+        ],
+        "excludes": [
+          "B.Tech",
+          "Matriculate"
+        ]
+      },
+      {
+        "match": "Matriculate (Class X)",
+        "contains": [
+          "Matriculate (Class X)",
+          "2017",
+          "BAL VIKAS VIDYALAYA",
+          "10.000"
+        ],
+        "excludes": [
+          "B.Tech",
+          "Intermediate",
+          "Sparks"
+        ]
+      }
+    ]
+  }
+}

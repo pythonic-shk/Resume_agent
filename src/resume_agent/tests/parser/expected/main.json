@@ -1,0 +1,195 @@
+{
+  "resume": "main.pdf",
+  "as_of": "2026-12-15",
+  "sections": [
+    "profile",
+    "contact",
+    "summary",
+    "skills",
+    "interests",
+    "work_experience",
+    "education"
+  ],
+  "profile": {
+    "name": "Jan Küster",
+    "title": [
+      "Consultant and Software Engineer"
+    ],
+    "total_experience_months": 62,
+    "months_if_latest_ongoing": 185
+  },
+  "contact": {
+    "emails": [
+      "info@jankuester.com"
+    ],
+    "phones": [
+      "+49 176 313 877 34"
+    ],
+    "links": [
+      "jankuester.com",
+      "github.com/jankapunkt"
+    ]
+  },
+  "lists": {
+    "summary": {
+      "contains": [
+        "digital media graduate",
+        "Domino",
+        "nursing curriculum",
+        "Sci-Fi series"
+      ],
+      "excludes": [
+        "Master Thesis",
+        "Meteor, Javascript, Bootstrap"
+      ]
+    },
+    "skills": {
+      "includes": [
+        "Meteor",
+        "Javascript",
+        "Bootstrap",
+        "Mongodb",
+        "Git",
+        "Webstorm",
+        "Sourcetree",
+        "Terminal"
+      ],
+      "excludes": [
+        "digital media graduate"
+      ]
+    },
+    "interests": {
+      "contains": [
+        "Global Game Jam",
+        "Sci-Fi series",
+        "Stackoverflow",
+        "Fitness and Martial Arts"
+      ],
+      "excludes": [
+        "Meteor"
+      ]
+    }
+  },
+  "entries": {
+    "work_experience": [
+      {
+        "match": "Fullstack Javascript Engineer",
+        "contains": [
+          "Fullstack Javascript Engineer",
+          "University of Bremen",
+          "Meteor and React"
+        ],
+        "excludes": [
+          "IBM XPages",
+          "Master Thesis"
+        ]
+      },
+      {
+        "match": "IT Consultant for IBM XPages and Notes Domino",
+        "contains": [
+          "IT Consultant for IBM XPages and Notes Domino",
+          "We4IT GmbH Bremen",
+          "Camunda BPMN engine"
+        ],
+        "excludes": [
+          "Student Assistant"
+        ]
+      },
+      {
+        "match": "Scientific Employee / Software Development",
+        "contains": [
+          "Scientific Employee / Software Development",
+          "assessment framework",
+          "Recruited team members"
+        ],
+        "excludes": [
+          "Getoq"
+        ]
+      },
+      {
+        "match": "Project Management Simulation Training",
+        "contains": [
+          "Project Management Simulation Training",
+          "Getoq Consulting",
+          "customer contracts"
+        ],
+        "excludes": [
+          "otulea"
+        ]
+      },
+      {
+        "match": "Student Assistant / Programmer",
+        "contains": [
+          "Student Assistant / Programmer",
+          "otulea.uni-bremen.de",
+          "usability tests"
+        ],
+        "excludes": [
+          "Master Thesis",
+          "Graduated as"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "match": "Graduated as M.Sc. Digital Media",
+        "contains": [
+          "Graduated as M.Sc. Digital Media",
+          "University of Bremen",
+          "Semi Automated Scoring"
+        ],
+        "excludes": [
+          "Fullstack Javascript",
+          "Master Project"
+        ]
+      },
+      {
+        "match": "Master Project - PrIMA",
+        "contains": [
+          "Master Project - PrIMA",
+          "touch table application",
+          "scrum team"
+        ],
+        "excludes": [
+          "Master Studies",
+          "Semester Abroad"
+        ]
+      },
+      {
+        "match": "Master Studies Digital Media",
+        "contains": [
+          "Master Studies Digital Media",
+          "Inter-cultural classes",
+          "e-assessment"
+        ],
+        "excludes": [
+          "Semester Abroad"
+        ]
+      },
+      {
+        "match": "Semester Abroad",
+        "contains": [
+          "Semester Abroad",
+          "University of Melbourne",
+          "information visualization"
+        ],
+        "excludes": [
+          "Bachelor Studies",
+          "Student Assistant"
+        ]
+      },
+      {
+        "match": "Bachelor Studies Digital Media",
+        "contains": [
+          "Bachelor Studies Digital Media",
+          "Fundamentals in Computer Science",
+          "functional illiterates"
+        ],
+        "excludes": [
+          "Fullstack Javascript",
+          "Semester Abroad"
+        ]
+      }
+    ]
+  }
+}

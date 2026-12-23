@@ -1,0 +1,271 @@
+{
+  "resume": "resume_1.pdf",
+  "as_of": "2026-12-15",
+  "ocr": true,
+  "sections": [
+    "profile",
+    "contact",
+    "skills",
+    "learning",
+    "education",
+    "work_experience",
+    "research"
+  ],
+  "profile": {
+    "name": "Kamal Radharamanan",
+    "title": "Prototype Engineer",
+    "total_experience_months": 194
+  },
+  "contact": {
+    "emails": [
+      "kamalasaurus@gmail.com"
+    ],
+    "phones": [
+      "478.731.6311"
+    ],
+    "links": [
+      "github.com/kamalasaurus",
+      "angel.co/kamal-radharamanan",
+      "linkedin.com/in/kamalradharamanan",
+      "twitter.com/kamalasaurus",
+      "kamalasaurus.github.io"
+    ]
+  },
+  "lists": {
+    "skills": {
+      "items": [
+        "software development",
+        "design",
+        "excellent communicator",
+        "team management",
+        "prototype development",
+        "javascript",
+        "ruby",
+        "d3",
+        "node.js",
+        "jspm",
+        "mongo",
+        "mysql",
+        "git",
+        "command-line",
+        "adobe CS",
+        "css",
+        "various frameworks"
+      ]
+    },
+    "learning": {
+      "items": [
+        "webgl",
+        "swift",
+        "rust",
+        "scala"
+      ]
+    }
+  },
+  "entries": {
+    "work_experience": [
+      {
+        "dates": "June 2015 - Present",
+        "contains": [
+          "PROTOTYPE ENGINEER",
+          "Ravel Law",
+          "Trying ZenHub for task management"
+        ],
+        "excludes": [
+          "ACTING LEAD"
+        ]
+      },
+      {
+        "dates": "December 2014 - May 2015",
+        "contains": [
+          "ACTING LEAD FRONT END DEVELOPER",
+          "Ravel Law",
+          "Ember consultant"
+        ],
+        "excludes": [
+          "SOFTWARE DEVELOPER"
+        ]
+      },
+      {
+        "dates": "November 2012 - December 2014",
+        "contains": [
+          "SOFTWARE DEVELOPER",
+          "Ravel Law",
+          "workflow with Asana"
+        ],
+        "excludes": [
+          "RentLeap"
+        ]
+      },
+      {
+        "dates": "2009 - 2011",
+        "contains": [
+          "CO-FOUNDER",
+          "RentLeap",
+          "dealt with the taxes"
+        ],
+        "excludes": [
+          "Yadong Wang"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "dates": "2008 - 2010",
+        "contains": [
+          "GEORGIA TECH",
+          "Electrical and Computer",
+          "Regional Commission"
+        ],
+        "excludes": [
+          "Biomedical"
+        ]
+      },
+      {
+        "dates": "2004 - 2008",
+        "contains": [
+          "GEORGIA TECH",
+          "Biomedical Engineering",
+          "Power Lifting"
+        ],
+        "excludes": [
+          "Yadong Wang",
+          "Electrical and Computer"
+        ]
+      }
+    ],
+    "research": [
+      {
+        "dates": "August 2006 - May 2007",
+        "contains": [
+          "GEORGIA TECH",
+          "Yadong Wang Lab",
+          "molds for tricuspid valve"
+        ],
+        "excludes": [
+          "cardiac tissue"
+        ]
+      },
+      {
+        "dates": "May 2006 - July 2006",
+        "contains": [
+          "nylon",
+          "small diameter artery project"
+        ],
+        "excludes": [
+          "tricuspid"
+        ]
+      }
+    ]
+  },
+  "anchors": {
+    "Kamal Radharamanan": [
+      187,
+      51
+    ],
+    "kamalasaurus@gmail.com": [
+      515,
+      45
+    ],
+    "478.731.6311": [
+      497,
+      52
+    ],
+    "software development": [
+      78,
+      70
+    ],
+    "design": [
+      117,
+      70
+    ],
+    "team management": [
+      212,
+      70
+    ],
+    "various frameworks": [
+      313,
+      80
+    ],
+    "webgl": [
+      65,
+      90
+    ],
+    "swift": [
+      83,
+      90
+    ],
+    "rust": [
+      98,
+      90
+    ],
+    "scala": [
+      113,
+      90
+    ],
+    "PROTOTYPE ENGINEER": [
+      285,
+      139
+    ],
+    "Trying ZenHub for task management": [
+      500,
+      265
+    ],
+    "ACTING LEAD FRONT END DEVELOPER": [
+      325,
+      297
+    ],
+    "Ember consultant": [
+      300,
+      361
+    ],
+    "SOFTWARE DEVELOPER": [
+      285,
+      429
+    ],
+    "workflow with Asana": [
+      450,
+      578
+    ],
+    "CO-FOUNDER": [
+      263,
+      610
+    ],
+    "dealt with the taxes": [
+      290,
+      724
+    ],
+    "Electrical and Computer": [
+      110,
+      151
+    ],
+    "Regional Commission": [
+      95,
+      227
+    ],
+    "Biomedical Engineering": [
+      120,
+      270
+    ],
+    "Power Lifting": [
+      185,
+      321
+    ],
+    "Yadong Wang Lab": [
+      80,
+      390
+    ],
+    "molds for tricuspid valve": [
+      100,
+      562
+    ],
+    "nylon": [
+      185,
+      608
+    ],
+    "small diameter artery project": [
+      105,
+      648
+    ]
+  }
+}

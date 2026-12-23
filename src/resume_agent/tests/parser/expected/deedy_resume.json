@@ -1,0 +1,234 @@
+{
+  "resume": "deedy_resume.pdf",
+  "as_of": "2026-12-15",
+  "sections": [
+    "profile",
+    "contact",
+    "education",
+    "links",
+    "coursework",
+    "skills",
+    "work_experience",
+    "research",
+    "achievements"
+  ],
+  "profile": {
+    "name": "Debarghya Das",
+    "title": [
+      "Software Engineer"
+    ],
+    "total_experience_months": 156
+  },
+  "contact": {
+    "emails": [
+      "deedy@fb.com",
+      "dd367@cornell.edu"
+    ],
+    "phones": [
+      "607.379.5733"
+    ],
+    "links": [
+      "debarghyadas.com",
+      "fb.co/dd"
+    ],
+    "links_optional": [
+      "facebook/dd",
+      "github.com/deedydas",
+      "linkedin.com/in/debarghyadas",
+      "youtube.com/user/DeedyDash007",
+      "twitter.com/debarghya_das",
+      "quora.com/Debarghya-Das"
+    ]
+  },
+  "lists": {
+    "links": {
+      "contains": [
+        "deedydas",
+        "debarghyadas",
+        "DeedyDash007",
+        "debarghya_das",
+        "Debarghya-Das"
+      ],
+      "excludes": [
+        "CORNELL",
+        "Software Engineer"
+      ]
+    },
+    "coursework": {
+      "contains": [
+        "Advanced Machine Learning",
+        "Open Source Software Engineering",
+        "Defending Computer Networks",
+        "Information Retrieval",
+        "Functional Programming",
+        "Unix Tools and Scripting"
+      ],
+      "excludes": [
+        "Over 5000 lines",
+        "CORNELL UNIVERSITY"
+      ]
+    },
+    "skills": {
+      "includes": [
+        "Java",
+        "Shell",
+        "Python",
+        "Javascript",
+        "OCaml",
+        "Matlab",
+        "Rails",
+        "C",
+        "C++",
+        "CSS",
+        "PHP",
+        "Assembly",
+        "AS3",
+        "iOS",
+        "Android",
+        "MySQL"
+      ],
+      "excludes": [
+        "Advanced Machine Learning",
+        "FACEBOOK"
+      ]
+    },
+    "achievements": {
+      "contains": [
+        "KPCB Engineering Fellow",
+        "Microsoft Coding Competition",
+        "Jump Trading Challenge",
+        "Mathematics Olympiad",
+        "Planit",
+        "Linguistics Vanguard"
+      ],
+      "excludes": [
+        "CORNELL PHONETICS LAB",
+        "FACEBOOK"
+      ]
+    }
+  },
+  "entries": {
+    "work_experience": [
+      {
+        "match": "FACEBOOK",
+        "contains": [
+          "FACEBOOK",
+          "Software Engineer",
+          "Jan 2015 - Present",
+          "New York"
+        ],
+        "excludes": [
+          "COURSERA"
+        ]
+      },
+      {
+        "match": "COURSERA",
+        "contains": [
+          "COURSERA",
+          "KPCB Fellow + Software Engineering Intern",
+          "Yoda",
+          "Scala using Play"
+        ],
+        "excludes": [
+          "GOOGLE",
+          "FACEBOOK"
+        ]
+      },
+      {
+        "match": "GOOGLE",
+        "contains": [
+          "GOOGLE",
+          "Software Engineering Intern",
+          "YouTube Captions",
+          "Captions editor"
+        ],
+        "excludes": [
+          "PHABRICATOR",
+          "Scala using Play"
+        ]
+      },
+      {
+        "match": "PHABRICATOR",
+        "contains": [
+          "PHABRICATOR",
+          "Open Source Contributor & Team Leader",
+          "Meme generator",
+          "UHelsinki"
+        ],
+        "excludes": [
+          "CORNELL ROBOT",
+          "GOOGLE"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "match": "MEng in Computer Science",
+        "contains": [
+          "MEng in Computer Science",
+          "CORNELL UNIVERSITY",
+          "Dec 2014",
+          "Ithaca"
+        ],
+        "excludes": [
+          "LA MARTINIERE",
+          "Magna Cum Laude"
+        ]
+      },
+      {
+        "match": "BS in Computer Science",
+        "contains": [
+          "BS in Computer Science",
+          "CORNELL UNIVERSITY",
+          "May 2014",
+          "Magna Cum Laude",
+          "Major GPA: 3.9 / 4.0"
+        ],
+        "excludes": [
+          "LA MARTINIERE",
+          "MEng"
+        ]
+      },
+      {
+        "match": "LA MARTINIERE FOR BOYS",
+        "contains": [
+          "LA MARTINIERE FOR BOYS",
+          "Grad. May 2011",
+          "Kolkata"
+        ],
+        "excludes": [
+          "Major GPA",
+          "LINKS",
+          "Facebook"
+        ]
+      }
+    ],
+    "research": [
+      {
+        "match": "CORNELL ROBOT LEARNING LAB",
+        "contains": [
+          "CORNELL ROBOT LEARNING LAB",
+          "Researcher",
+          "PlanIt",
+          "human environments"
+        ],
+        "excludes": [
+          "PHONETICS"
+        ]
+      },
+      {
+        "match": "CORNELL PHONETICS LAB",
+        "contains": [
+          "CORNELL PHONETICS LAB",
+          "Head Undergraduate Researcher",
+          "QuickTongue",
+          "Linguistics research"
+        ],
+        "excludes": [
+          "ROBOT",
+          "AWARDS"
+        ]
+      }
+    ]
+  }
+}
