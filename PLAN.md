@@ -8,6 +8,7 @@
 | `llm/` | Model clients, reply checking, benchmark | only itself |
 | `validator/` | Rules, grounding, scoring, review tasks (`review/`) | `model`, `llm` (never `parser`, except `cli.py`) |
 | `workflow/` | LangGraph wiring and command line | all of the above |
+| `ui/` | Streamlit interface; logic kept apart from screen code | `workflow`, `llm`, `model` |
 
 ## Flow
 ```
@@ -42,5 +43,7 @@ parse -> validate -> anything flagged? -- no --> report
 | 2 | More rules, confidence score | done |
 | 3 | Automatic fixes | dropped: the parser already does nearly all of it |
 | 4 | LLM clients, review tasks, LangGraph workflow | done |
+| UI | Browser interface and collecting wrong parses | done |
 | 5 | Model comparison and score calibration | next |
 | 6 | Reporting and metrics | later |
+| Later | Improvement advice, job matching, suggest-and-ask | planned |

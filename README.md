@@ -19,7 +19,8 @@ PDF -> parser -> validator -> (model review, only when flagged) -> report with s
 After following [SETUP.md](SETUP.md):
 
 ```bash
-python -m resume_agent.main path/to/resume.pdf
+python -m resume_agent.ui                        # in the browser
+python -m resume_agent.main path/to/resume.pdf   # in the terminal
 ```
 
 ## Good to know

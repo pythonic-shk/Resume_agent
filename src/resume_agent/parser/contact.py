@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from resume_agent.model.layout import Line
 from resume_agent.parser.config import Vocabulary
+from resume_agent.parser.contact_extras import ShortPhoneFinder, SplitAddressRepairer
 from resume_agent.parser.headings import HeadingMatcher
 from resume_agent.parser.ocr import MarginReading
 from resume_agent.parser.text import compact
@@ -73,6 +74,7 @@ class HandleRepairer:
 class ContactExtractor:
     def __init__(self, vocab: Vocabulary, names: NameFinder, repairer: HandleRepairer):
         self._vocab, self._names, self._repairer = vocab, names, repairer
+        self._short_phones, self._split_urls = ShortPhoneFinder(vocab.email), SplitAddressRepairer()
 
     def extract(self, doc, lines: Sequence[Line], margins: Dict[int, MarginReading],
                 body_ids: set) -> ContactDetails:
@@ -95,6 +97,7 @@ class ContactExtractor:
         links = [part for _, _, u in annotations for part in re.split(r"[\s|•·●▪;,]+", unquote(u))
                  if re.match(r"mailto:|tel:", part) or re.search(r"\w\.\w{2,}", part)]
         links += [u.rstrip(".)") for u in v.url.findall(text)]
+        links += self._split_urls.find(doc[0])
         emails = v.email.findall(text)
         for u in links:
             if u.startswith("mailto:"):  # may be obfuscated: name.at.site.dot.com
@@ -102,8 +105,9 @@ class ContactExtractor:
                 if "@" not in address:
                     address = address.replace(".at.", "@").replace(".dot.", ".")
                 emails.append(address)
-        phones = [p.strip() for p in v.phone.findall(v.date_range.sub(" ", text))
+        phones = [self._balanced(p.strip()) for p in v.phone.findall(v.date_range.sub(" ", text))
                   if 10 <= len(re.sub(r"\D", "", p)) <= 13]
+        phones += self._short_phones.find(text.split("\n"))
         unique = self._unique(links)  # one entry per address, ignoring scheme/www
         emails = list(dict.fromkeys(e.lower() for e in emails if "@" in e))
         if margins:  # OCR: fix near-miss handles, and an icon read as a letter glued to the address
@@ -118,11 +122,16 @@ class ContactExtractor:
                               link_boxes=[(pg, (r.x0, r.y0, r.x1, r.y1)) for pg, r, _ in annotations])
 
     @staticmethod
+    def _balanced(phone: str) -> str:
+        """Drop an opening bracket that was never closed."""
+        return phone[1:] if phone.startswith("(") and ")" not in phone else phone
+
+    @staticmethod
     def _unique(links: Iterable[str]) -> Dict[str, str]:
         unique: Dict[str, str] = {}
         for u in links:
             if not u.startswith(("mailto:", "tel:")):
-                unique.setdefault(re.sub(r"^https?://(www\.)?|/$", "", u.lower()), u)
+                unique.setdefault(re.sub(r"^(https?://)?(www\.)?|/$", "", u.lower()), u)
         return unique
 
 

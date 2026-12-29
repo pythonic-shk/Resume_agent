@@ -5,9 +5,9 @@ from pathlib import Path
 from abc import ABC, abstractmethod
 from typing import List, Optional
 
-from .config import Vocabulary
-from .dates import DateParser
-from .section_content import SectionContent
+from resume_agent.parser.config import Vocabulary
+from resume_agent.parser.dates import DateParser
+from resume_agent.parser.section_content import SectionContent
 
 
 class SectionStep(ABC):
@@ -37,10 +37,15 @@ class UnknownHeadingResolver:
             return "skills"
         return None
 
+    def classify_heading(self, heading: str) -> Optional[str]:
+        """"University Projects" holds dates and a university, but its own name says what it is."""
+        named = any(section == "projects" and rule.search(heading) for rule, section in self._vocab.keyword_rules)
+        return "projects" if named else None
+
     def resolve(self, content: SectionContent) -> List[dict]:
         unknown = []
         for key in [k for k in content.names() if k.startswith("other: ")]:
-            guess = self.classify_content(content.lines[key])
+            guess = self.classify_heading(key[7:]) or self.classify_content(content.lines[key])
             unknown.append({"heading": key[7:], "filed_under": guess or key})
             if guess:
                 if guess == "work_experience" and content.get(guess):

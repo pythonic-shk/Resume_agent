@@ -1,14 +1,15 @@
 """Reading every page of a document into lines, with OCR where a page is a scan."""
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..model.layout import Line
-from .ocr import MarginReader, MarginReading, OcrSizeEstimator
-from .page_layout import LayoutMarker, PageLayout
-from .segments import SegmentBuilder
-from .tables import TableExtractor
-from .words import ScannedPageDetector, TextSource
+from resume_agent.model.layout import Line
+from resume_agent.parser.ocr import MarginReader, MarginReading, OcrSizeEstimator
+from resume_agent.parser.page_furniture import PageFurnitureFilter
+from resume_agent.parser.page_layout import LayoutMarker, PageLayout
+from resume_agent.parser.segments import SegmentBuilder
+from resume_agent.parser.tables import TableExtractor
+from resume_agent.parser.words import ScannedPageDetector, TextSource
 
 
 class DocumentLines(BaseModel):
@@ -17,6 +18,7 @@ class DocumentLines(BaseModel):
     lines: List[Line] = Field(default_factory=list)
     warnings: List[str] = Field(default_factory=list)
     margins: Dict[int, MarginReading] = Field(default_factory=dict)  # page -> zoomed header/footer
+    last_updated: Optional[str] = None
 
 
 class PageReader:
@@ -41,8 +43,10 @@ class PageReader:
 
 
 class DocumentReader:
-    def __init__(self, pages: PageReader, margins: MarginReader):
+    def __init__(self, pages: PageReader, margins: MarginReader,
+                 furniture: Optional[PageFurnitureFilter] = None):
         self._pages, self._margins = pages, margins
+        self._furniture = furniture or PageFurnitureFilter()
 
     def read(self, doc) -> DocumentLines:
         result = DocumentLines()
@@ -58,4 +62,5 @@ class DocumentReader:
             if not got:
                 result.warnings.append(f"page {i + 1}: no text found")
             result.lines += got
+        result.lines, result.last_updated = self._furniture.split(result.lines, [p.rect.height for p in doc])
         return result

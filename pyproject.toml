@@ -12,6 +12,7 @@ dependencies = [
     "pymupdf>=1.26.5",
     "pytesseract>=0.3.13",
     "pytest>=8.4.2",
+    "streamlit>=1.69.0",
 ]
 [tool.pytest.ini_options]
 pythonpath = ["src"]

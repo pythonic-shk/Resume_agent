@@ -25,15 +25,28 @@ paste the starter message.
 | Validator phase 1 (grounding, references) and phase 2 (more rules, confidence score) | done |
 | Phase 3 (auto-fixes) | **dropped**: the parser already cleans spacing, punctuation and contact duplicates |
 | Phase 4a (LLM clients, benchmark), 4b (review tasks), 4c (LangGraph workflow, `main.py`) | done |
-| Phase 5 (model comparison, score calibration) | **next** |
+| Browser interface (`ui/`, Streamlit) with a "This is wrong" button | done, not yet run on the owner's Mac |
+| Phase 5 (model comparison, score calibration) | **next**, needs saved bad parses |
 | Phase 6 (reporting, metrics) | later |
+| Resume improvement advice, job description matching, suggest-and-ask | later (see End goal) |
 
 Model locked for now: **`gemma4:e4b`** (must stay easy to extend). `qwen3.8` is the comparison.
 
 **The owner's copy may differ from any zip made in a chat.** Updates were copied in by hand and several
-times a file was missing or stale (`helpers.py`, `reviewer.py`, `find_range` in `validator/dates.py`).
-Trust the attached code, and check it before assuming. Not yet confirmed on the owner's Mac: the 4c
-tests after re-copying, and the `main.py` refactor.
+times a file was missing or stale. Trust the attached code, and check it before assuming.
+Reported by the owner: `pytest` and `python -m resume_agent.main cv1.pdf` ran without errors on their Mac
+after 4c and the `main.py` refactor. **Unconfirmed there:** the interface.
+
+### End goal
+Parse and validate with a confidence score; evaluate the resume and suggest improvements; compare it with
+a job description; ask the user about missing points and suggest wording; all in a user interface.
+**The app must never add experience the user does not have:** a missing requirement becomes a question.
+
+### Suggested next steps
+1. Run the interface on real resumes and save the bad parses with the button.
+2. Label them, compare models, calibrate the score (phase 5).
+3. Improvement advice (rules first, then the model), then job description matching, then
+   suggest-and-ask, each as a tab in the interface. Test early whether `gemma4:e4b` is good enough.
 
 ## 2. Environment
 
@@ -58,17 +71,19 @@ resume_agent/                 <- workspace root, run pytest here
     validator/                rules/, grounding, confidence.py, dates.py, pipeline, cli.py
       review/                 MisplacedHeadingTask, MergedJobsTask, Reviewer, ReviewScorer (scoring.py)
     workflow/                 steps.py, graph.py (only LangGraph import), factory.py, cli.py
-    tests/                    parser/ (+ resumes, expected), validator/ (+ review/), llm/, workflow/
+    ui/                       service.py, feedback.py, presenter.py (no Streamlit); view.py, app.py, __main__.py
+    tests/                    parser/ (+ resumes, expected), validator/ (+ review/), llm/, workflow/, ui/
 ```
 
 Imports: `parser -> model`; `llm` imports only itself; `validator -> model, llm` and never the parser
-(except `cli.py`); `workflow` wires everything. `llm` is a sibling of `validator` by the owner's choice.
+(except `cli.py`); `workflow` wires everything; `ui -> workflow` and nothing imports `ui`. `llm` is a sibling of `validator` by the owner's choice.
 
 ## 4. Running things (from the workspace root)
 
 ```bash
-uv pip install -e ".[test]" && uv pip install langgraph
+uv pip install -e ".[test]" && uv pip install langgraph streamlit
 pytest
+python -m resume_agent.ui                     # the browser interface, localhost only
 python -m resume_agent.main resume.pdf
 python -m resume_agent.workflow.cli resume.pdf [--model NAME] [--json]
 python -m resume_agent.validator.cli resume.pdf [--json]
@@ -162,6 +177,12 @@ confidence is never used.
 - Where this differs from the decisions above: model is `gemma4:e4b`, Ollama client is standard library
   (no LangChain), no auto-fix step, suspicious OCR text is not sent to the model.
 
+### Interface (built)
+`python -m resume_agent.ui`: upload a PDF; status, confidence, per-section score, grounding, issues, model
+proposals, parsed JSON download. "This is wrong" saves PDF, parsed JSON, report and notes to
+`feedback/<hash>/` (override with `RESUME_AGENT_FEEDBACK_DIR`). That folder holds personal data: keep it out
+of git. Proposals can be read but not accepted.
+
 ### Measurements on the owner's M5 Pro (100% GPU)
 `gemma4:e4b`: about 40 tok/s, 11.9 s, correct 3/3. `qwen3.8:27b-q8_0`: about 6 tok/s, timed out at 60 s.
 `qwen3.8:27b-q4_K_M` not yet measured. `gemma4:e4b` handled both broken `two-column` cases.
@@ -187,8 +208,9 @@ Statuses: `valid`, `valid_with_warnings`, `needs_review` (any error in a section
 
 ## 8. Test status and what is left
 
-Last full collection in the sandbox: 428 tests (282 parser, 146 validator, LLM and workflow), passing on
-Python 3.11; 12 workflow tests rerun after the `main.py` refactor. Python 3.9 not rechecked since phase 1.
+Last full run in the sandbox (23 December 2026): **434 passed** (282 parser; 152 validator, LLM, workflow and
+interface) on Python 3.11, Streamlit 1.69.0, LangGraph 1.3.6, with the fake model. Python 3.9 not rechecked
+since phase 1.
 
 Samples (`tests/parser/resumes/`): 9 text resumes are `valid`, confidence 100; scanned `resume_1` is
 `valid_with_warnings`, 50, unverified.
@@ -198,7 +220,8 @@ Samples (`tests/parser/resumes/`): 9 text resumes are `valid`, confidence 100; s
 - Review suspicious OCR text; let a proposal be accepted.
 - Known gaps: a split on the wrong line can pass the checks; a swallowed section with a minor heading, or
   whose section already exists, is missed.
-- Housekeeping: add `langgraph` to `pyproject.toml`, `.gitignore`, convert older relative imports.
+- Project skill `.claude/skills/session-handoff/SKILL.md` keeps these documents current.
+- Housekeeping: add `langgraph` and `streamlit` to `pyproject.toml`, `feedback/` to `.gitignore`, convert older relative imports.
 
 ## 9. Working agreements
 
@@ -212,6 +235,23 @@ Samples (`tests/parser/resumes/`): 9 text resumes are `valid`, confidence 100; s
 - Do not run `pkill -f pytest` in a shell command that itself contains "pytest" (it kills the shell).
 
 ## 10. Known points to look at
+
+### Added 25 December 2026 (from UI feedback on 8 resumes)
+- Parser: soft and Unicode hyphens read between dates (layout detection keeps the old pattern,
+  `layout_date_range`); long title lines with a right-aligned range; `page_furniture.py` removes repeated
+  headers/footers and fills `profile.last_updated`; `contact_extras.py` (9-digit phone beside an email,
+  "www" drawn with zero width, header address); "University Projects" is filed as projects.
+- Validator: `rules/evidence.py` plus `issue_caps` in `ValidatorSettings` (`confidence_version` 2).
+  Icon links just before a cited line now count.
+- Not done: column layouts (Sohan profile text, Ankan chips, Vishwajeet bullets, Monisha margin dates),
+  keyword/font checks for misfiled lines, new LLM tasks (the new issue codes do not call the model yet).
+
+
+- **Bug, not fixed:** `ReviewScorer` adds the +5 agreement bonus even to capped sections (50 -> 55,
+  60 -> 65). Fix this first.
+- The workflow's first model call has the 60 s limit including model load (`load_timeout_seconds` is only
+  used by the benchmark). A slow-loading model would end as `needs_review`.
+- The graph has no loop and no retries: validate and review each run once; at most 4 model calls.
 
 - `Sectionizer._Run._heading_for` still holds a long ordered list of heading rules (kept together on purpose).
 - `ResumeParser._assemble` knows the `Resume` field names; unknown section names go into `others`.

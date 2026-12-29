@@ -7,11 +7,13 @@
 - **LLM:** client interface, Ollama and fake clients, reply checking, benchmark.
 - **Review:** merged-jobs and misplaced-heading tasks.
 - **Workflow:** LangGraph pipeline, command line, `main.py`.
+- **Interface:** Streamlit page with scores, review results and saving of wrong parses.
 
 ## Test status
-Last full collection: 428 tests (282 parser, 146 validator, LLM and workflow), passing on
-Python 3.11 in the development sandbox. After the `main.py` refactor the 12 workflow tests were
-rerun. Python 3.9 has not been rechecked since phase 1.
+434 tests passed in the development sandbox on 23 December 2026 (282 parser, 152 validator, LLM,
+workflow and interface), Python 3.11. Python 3.9 has not been rechecked since phase 1.
+
+On the owner's Mac (reported): `pytest` and `main.py` ran without errors before the interface was added.
 
 The 10 samples: 9 text resumes are `valid` with confidence 100; the scanned `resume_1` is
 `valid_with_warnings` at 50. A score of 100 means no check failed, not that the parse is proven.

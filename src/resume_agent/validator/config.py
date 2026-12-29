@@ -4,7 +4,7 @@ from typing import Dict, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..model.validation import Severity
+from resume_agent.model.validation import Severity
 
 
 class ValidatorSettings(BaseModel):
@@ -26,7 +26,7 @@ class ValidatorSettings(BaseModel):
     min_coverage: float = Field(0.90, ge=0, le=1)  # page words that some section must cite
 
     # ------------------------------------------------------------ confidence
-    confidence_version: str = "1"
+    confidence_version: str = "2"
     rules_weight: float = 0.40
     grounding_weight: float = 0.40
     provenance_weight: float = 0.20
@@ -34,6 +34,14 @@ class ValidatorSettings(BaseModel):
     low_grounding: float = 0.90
     low_grounding_cap: float = 50.0
     unverified_cap: float = 50.0
+    # highest section score when an issue of this code is present: 50 data lost or misplaced,
+    # 75 one value doubtful, 90 cosmetic. Starting values, not yet calibrated.
+    issue_caps: Dict[str, float] = Field(default_factory=lambda: {
+        "DATES_MISSED": 50.0, "TOTAL_EXPERIENCE_MISSED": 50.0, "FURNITURE_IN_ENTRY": 50.0,
+        "PROFILE_HOLDS_SECTION_TEXT": 50.0, "FURNITURE_IN_LIST": 75.0, "PHONE_MISSED": 75.0,
+        "EMAIL_MISSED": 75.0, "NAME_NOT_PROMINENT": 75.0, "SPACED_HEADING_IN_PROFILE": 75.0,
+        "SECTION_EMPTY": 75.0, "PLACEHOLDER_VALUE": 75.0, "PROFICIENCY_AMONG_SKILLS": 75.0,
+        "DUPLICATE_LINK": 90.0})
     section_weights: Dict[str, float] = Field(default_factory=lambda: {
         "work_experience": 3.0, "profile": 2.0, "contact": 2.0, "education": 2.0, "skills": 1.0})
     other_section_weight: float = 0.5

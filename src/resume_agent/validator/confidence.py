@@ -57,7 +57,9 @@ class ConfidenceScorer:
             limits.append((s.low_grounding_cap, "little of the text is at the cited position"))
         if not verified:
             limits.append((s.unverified_cap, "not verified against the PDF"))
-        caps = [reason for limit, reason in limits if score > limit]
+        limits += [(s.issue_caps[i.code], i.code) for issues in failed.values() for i in issues
+                   if i.code in s.issue_caps]
+        caps = list(dict.fromkeys(reason for limit, reason in limits if score > limit))
         score = min([score] + [limit for limit, _ in limits])
         return SectionConfidence(score=round(score, 1), rules=round(passed, 3),
                                  grounding=None if ratio is None else round(ratio, 3),

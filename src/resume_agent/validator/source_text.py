@@ -19,6 +19,13 @@ class SourceText(BaseModel):
     reason: Optional[str] = None  # why it is not verifiable
 
 
+class PageLine(BaseModel):
+    text: str
+    top: float
+    bottom: float
+    size: float
+
+
 class SourceTextProvider(ABC):
     """Everything the validator needs to know about the PDF. A fake one makes tests need no PDF."""
 
@@ -41,6 +48,14 @@ class SourceTextProvider(ABC):
     def coverage(self, references: Sequence[SourceReference]) -> Optional[float]:
         """Share of the words on the text pages that lie inside some reference; None if unknown."""
         return None
+
+    def page_lines(self, page_id: int) -> List[PageLine]:
+        """The page's text lines with their position and font size (empty if unknown)."""
+        return []
+
+    def hidden_words(self, page_id: int) -> List[Tuple[str, Tuple[float, float, float, float]]]:
+        """Text the word list loses but the page still holds, with its box."""
+        return []
 
     def close(self) -> None:
         pass
@@ -105,10 +120,45 @@ class PdfSourceTextProvider(SourceTextProvider):
                     tokens += self._normalizer.tokens(w[4])
             for uri, rect in self._page_links(ref.page_id):
                 key = (ref.page_id, "link", uri, tuple(rect))
-                if key not in seen and box.contains(pymupdf.Point((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2)):
+                if key not in seen and self._beside(box, rect):
                     seen.add(key)
                     tokens += self._normalizer.tokens(uri)
+            for word, rect in self.hidden_words(ref.page_id):
+                key = (ref.page_id, "hidden", word, rect)
+                if key not in seen and box.contains(pymupdf.Point((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2)):
+                    seen.add(key)
+                    tokens += self._normalizer.tokens(word)
         return SourceText(tokens=tokens)
+
+    ICON_GAP = 30.0  # points
+
+    def _beside(self, box, rect) -> bool:
+        """A link is under the box, or is an icon just before it on the same row: the icon glyph is
+        not text, so the cited line starts after it."""
+        x, y = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
+        if box.contains(pymupdf.Point(x, y)):
+            return True
+        icon = rect[2] - rect[0] <= self.ICON_GAP
+        return icon and box.y0 <= y <= box.y1 and 0 <= box.x0 - rect[2] <= self.ICON_GAP
+
+    def page_lines(self, page_id: int) -> List[PageLine]:
+        lines = []
+        for block in self._doc[page_id].get_text("dict")["blocks"]:
+            for line in block.get("lines", []):
+                text = "".join(s["text"] for s in line["spans"]).strip()
+                if text:
+                    lines.append(PageLine(text=text, top=line["bbox"][1], bottom=line["bbox"][3],
+                                          size=max(s["size"] for s in line["spans"])))
+        return lines
+
+    def hidden_words(self, page_id: int) -> List[Tuple[str, Tuple[float, float, float, float]]]:
+        """A "www" drawn with no width before ".example.com" (some icon fonts)."""
+        found = []
+        for block in self._doc[page_id].get_text("dict")["blocks"]:
+            spans = [s for line in block.get("lines", []) for s in line["spans"]]
+            found += [("www", tuple(second["bbox"])) for first, second in zip(spans, spans[1:])
+                      if first["text"].rstrip().endswith("www") and second["text"].startswith(".")]
+        return found
 
     def coverage(self, references: Sequence[SourceReference]) -> Optional[float]:
         slack, total, inside = self._settings.bbox_tolerance, 0, 0

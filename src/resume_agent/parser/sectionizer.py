@@ -1,13 +1,13 @@
 """Walking the lines in reading order and sorting them under the heading they belong to."""
 from typing import Dict, List, Optional, Tuple
 
-from ..model.layout import Line
-from .config import Vocabulary
-from .dates import DateParser
-from .headings import HeadingMatcher
-from .references import ReferenceFactory
-from .section_content import SectionContent
-from .text import Text, compact
+from resume_agent.model.layout import Line
+from resume_agent.parser.config import Vocabulary
+from resume_agent.parser.dates import DateParser
+from resume_agent.parser.headings import HeadingMatcher
+from resume_agent.parser.references import ReferenceFactory
+from resume_agent.parser.section_content import SectionContent
+from resume_agent.parser.text import Text, compact
 
 
 class HeadingStatistics:

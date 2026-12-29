@@ -2,9 +2,9 @@
 import re
 from typing import List, Optional, Sequence
 
-from ..model.sections import Entry, TotalExperience
-from .clock import Clock
-from .config import Vocabulary
+from resume_agent.model.sections import Entry, TotalExperience
+from resume_agent.parser.clock import Clock
+from resume_agent.parser.config import Vocabulary
 
 
 class DateParser:
@@ -14,9 +14,17 @@ class DateParser:
     def date_range(self, line: str):
         """A date range on a job/degree header line. Ranges quoted inside bullets or
         sentences ("migrated 2015-2018 data") are ignored."""
-        if (line[:1] and self._vocab.bullet.match(line[:1])) or len(line.split()) > 15:
+        if line[:1] and self._vocab.bullet.match(line[:1]):
             return None
-        return self._vocab.date_range.search(line)
+        if len(line.split()) <= 15:
+            return self._vocab.date_range.search(line)
+        return self._right_aligned_range(line)
+
+    def _right_aligned_range(self, line: str):
+        """A long title line is still a header when the date range is all of its last column."""
+        _, column, last = line.rpartition(" | ")
+        match = self._vocab.date_range.search(line, len(line) - len(last)) if column else None
+        return match if match and match.group(0) == last.strip() else None
 
     def job_date(self, line: str):
         """A date range, or a single month/year right-aligned on a title line."""

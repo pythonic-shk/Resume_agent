@@ -17,9 +17,11 @@ Read `SESSION_CONTEXT.md` first, then `PLAN.md`, `PROGRESS.md` and `TODO.md`.
 - Data models are Pydantic v2 and live in `model/`.
 - Tests use `FakeLlmClient`; they must not need a running model.
 - Every test folder has an `__init__.py`.
+- Never commit `feedback/`: it holds real resumes.
 
 ## Commands
 ```bash
 pytest
+python -m resume_agent.ui
 python -m resume_agent.main resume.pdf
 ```

@@ -2,9 +2,9 @@
 import re
 from typing import List
 
-from ..model.layout import Segment
-from .config import ParserSettings, Vocabulary
-from .headings import HeadingMatcher
+from resume_agent.model.layout import Segment
+from resume_agent.parser.config import ParserSettings, Vocabulary
+from resume_agent.parser.headings import HeadingMatcher
 
 
 class SegmentOps:
@@ -95,7 +95,7 @@ class SegmentBuilder:
 
     def merge_date_rail(self, segs: List[Segment]) -> List[Segment]:
         """Join each margin date with the title/company on the same baseline."""
-        date_range, date = self._vocab.date_range, self._vocab.date
+        date_range, date = self._vocab.layout_date_range, self._vocab.date
 
         def is_date(seg):
             return not seg.table and bool(date_range.fullmatch(seg.text)

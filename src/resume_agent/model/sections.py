@@ -7,7 +7,7 @@ from typing import ClassVar, List, Optional, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field, model_serializer
 
-from .source_reference import SourceReference
+from resume_agent.model.source_reference import SourceReference
 
 
 class _Strict(BaseModel):
@@ -46,6 +46,8 @@ class Profile(Referenced):
     title: Optional[str] = None
     total_experience: Optional[TotalExperience] = None
     details: List[str] = Field(default_factory=list)
+    last_updated: Optional[str] = None  # from a page header or footer
+    omit_when_none: ClassVar[Tuple[str, ...]] = ("last_updated",)
 
 
 class Contact(Referenced):

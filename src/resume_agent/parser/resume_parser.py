@@ -7,6 +7,7 @@ from resume_agent.model.layout import Line
 from resume_agent.model.resume import RawResume, Resume
 from resume_agent.model.sections import Contact, ListSection, OtherSection
 from resume_agent.parser.contact import ContactDetails, ContactExtractor, ContactLeftovers
+from resume_agent.parser.contact_extras import HeaderAddressFinder
 from resume_agent.parser.dates import ExperienceCalculator
 from resume_agent.parser.document_reader import DocumentLines, DocumentReader
 from resume_agent.parser.post_processing import HeadingLog, SectionStep, UnknownHeadingResolver
@@ -40,6 +41,7 @@ class ResumeParser:
                  experience: ExperienceCalculator, profiles: ProfileBuilder):
         self._vocab, self._reader, self._sectionizer = vocab, reader, sectionizer
         self._resolver, self._steps, self._splitter = resolver, list(steps), splitter
+        self._addresses = HeaderAddressFinder()
         self._contacts, self._leftovers = contacts, leftovers
         self._builders, self._experience, self._profiles = builders, experience, profiles
 
@@ -65,6 +67,7 @@ class ResumeParser:
         details = self._contacts.extract(doc, read.lines, read.margins, {id(l) for l in body})
         sections = self._build_sections(content, details)
         self._note_contact_positions(book, read, body, details)
+        self._move_header_address(header, sections["contact"], book, read, content)
 
         jobs = sections.get("work_experience", [])
         profile = self._profiles.build(details.name, header, jobs, self._experience.total(jobs))
@@ -74,6 +77,7 @@ class ResumeParser:
         warnings += [f"unrecognised heading: {u['heading']} (filed under {u['filed_under']})" for u in unknown]
 
         resume = self._assemble(profile, sections, book, warnings)
+        resume.profile.last_updated = read.last_updated
         if debug:
             DebugOverlay.draw(doc, read.lines, debug)
         raw = RawResume(source_file=str(path), data=resume.model_dump())
@@ -97,6 +101,23 @@ class ResumeParser:
             else:
                 sections[name] = self._builders.builder_for(name).build(content.lines[name])
         return sections
+
+    def _move_header_address(self, header: List[str], contact: Contact, book: ReferenceBook,
+                             read: DocumentLines, content: SectionContent) -> None:
+        """An address under the name belongs to ``contact``, not to the profile details."""
+        address = None if contact.address else self._addresses.find(header)
+        if not address:
+            return
+        headings = {r for refs in content.headings.values() for r in refs}
+        top = min((l.bbox[1] for l in read.lines
+                   if l.page == 0 and headings & set(ReferenceFactory.of_line(l))), default=float("inf"))
+        found = [l for l in read.lines if l.page == 0 and address in l.text and l.bbox[1] < top]
+        if not found:  # further down the page it is a job's or a school's city
+            return
+        contact.address = str(address)
+        header.remove(address)
+        for ln in found:
+            book.add("contact", ReferenceFactory.of_line(ln))
 
     def _note_contact_positions(self, book: ReferenceBook, read: DocumentLines, body: List[Line],
                                 details: ContactDetails) -> None:

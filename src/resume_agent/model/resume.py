@@ -3,7 +3,7 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_serializer
 
-from .sections import (AchievementsSection, CertificationSection, Contact, CourseworkSection,
+from resume_agent.model.sections import (AchievementsSection, CertificationSection, Contact, CourseworkSection,
                        EducationEntry, InterestsSection, LanguagesSection, LearningSection,
                        LinksSection, OtherSection, ProjectsSection, Profile, ReferenceSection,
                        ResearchEntry, ResponsibilitiesSection, SkillsSection, SummarySection,
