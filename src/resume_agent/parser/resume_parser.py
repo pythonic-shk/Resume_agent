@@ -1,4 +1,6 @@
 """ResumeParser: coordinates the steps. It holds no parsing rules itself."""
+import re
+
 from typing import Dict, List, Optional, Sequence
 
 import pymupdf
@@ -8,6 +10,9 @@ from resume_agent.model.resume import RawResume, Resume
 from resume_agent.model.sections import Contact, ListSection, OtherSection
 from resume_agent.parser.contact import ContactDetails, ContactExtractor, ContactLeftovers
 from resume_agent.parser.contact_extras import HeaderAddressFinder
+from resume_agent.parser.link_targets import LinkTextResolver, bare
+from resume_agent.places import PlaceMatcher
+from resume_agent.parser.header_text import LetterSpacingJoiner, LinkFragmentFilter
 from resume_agent.parser.dates import ExperienceCalculator
 from resume_agent.parser.document_reader import DocumentLines, DocumentReader
 from resume_agent.parser.post_processing import HeadingLog, SectionStep, UnknownHeadingResolver
@@ -42,6 +47,7 @@ class ResumeParser:
         self._vocab, self._reader, self._sectionizer = vocab, reader, sectionizer
         self._resolver, self._steps, self._splitter = resolver, list(steps), splitter
         self._addresses = HeaderAddressFinder()
+        self._spacing, self._fragments = LetterSpacingJoiner(), LinkFragmentFilter()
         self._contacts, self._leftovers = contacts, leftovers
         self._builders, self._experience, self._profiles = builders, experience, profiles
 
@@ -68,9 +74,11 @@ class ResumeParser:
         sections = self._build_sections(content, details)
         self._note_contact_positions(book, read, body, details)
         self._move_header_address(header, sections["contact"], book, read, content)
+        header = self._spacing.apply(header)
 
         jobs = sections.get("work_experience", [])
         profile = self._profiles.build(details.name, header, jobs, self._experience.total(jobs))
+        profile.details = self._fragments.apply(profile.details, sections["contact"].links)
         warnings = list(read.warnings)
         if "work_experience" not in sections:
             warnings.append("no work experience heading found")
@@ -78,6 +86,7 @@ class ResumeParser:
 
         resume = self._assemble(profile, sections, book, warnings)
         resume.profile.last_updated = read.last_updated
+        self._file_web_links(resume, details)
         if debug:
             DebugOverlay.draw(doc, read.lines, debug)
         raw = RawResume(source_file=str(path), data=resume.model_dump())
@@ -102,6 +111,19 @@ class ResumeParser:
                 sections[name] = self._builders.builder_for(name).build(content.lines[name])
         return sections
 
+    @staticmethod
+    def _file_web_links(resume: Resume, details: ContactDetails) -> None:
+        """A resume with its own "Links" section keeps web addresses there, not in ``contact``."""
+        section = getattr(resume, "links", None)
+        if not (section and section.items):
+            return
+        inside = [url for (page, box), url in zip(details.link_boxes, details.link_targets)
+                  if any(ref.page_id == page and pymupdf.Rect(ref.bbox).intersects(pymupdf.Rect(box))
+                         for ref in section.source_reference)]
+        section.items = LinkTextResolver().section_items(section.items, list(dict.fromkeys(inside)))
+        listed = {bare(item) for item in section.items}
+        resume.contact.links = [u for u in resume.contact.links if bare(u) not in listed]
+
     def _move_header_address(self, header: List[str], contact: Contact, book: ReferenceBook,
                              read: DocumentLines, content: SectionContent) -> None:
         """An address under the name belongs to ``contact``, not to the profile details."""
@@ -114,7 +136,7 @@ class ResumeParser:
         found = [l for l in read.lines if l.page == 0 and address in l.text and l.bbox[1] < top]
         if not found:  # further down the page it is a job's or a school's city
             return
-        contact.address = str(address)
+        contact.address = PlaceMatcher().clean(address)
         header.remove(address)
         for ln in found:
             book.add("contact", ReferenceFactory.of_line(ln))

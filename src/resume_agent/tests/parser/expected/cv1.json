@@ -5,6 +5,7 @@
     "profile",
     "contact",
     "interests",
+    "research",
     "education",
     "work_experience",
     "skills"
@@ -14,7 +15,7 @@
     "title": [
       "Founder, CTO"
     ],
-    "total_experience_months": 50
+    "total_experience_months": 27
   },
   "contact": {
     "emails": [
@@ -34,14 +35,6 @@
     ]
   },
   "lists": {
-    "interests": {
-      "items": [
-        "Cyber crime",
-        "Cryptography",
-        "Computer security",
-        "Artificial Intelligence"
-      ]
-    },
     "skills": {
       "includes": [
         "C",
@@ -64,10 +57,18 @@
         "Founded a cyber",
         "Institute of Cybernetics"
       ]
+    },
+    "interests": {
+      "items": [
+        "Cyber crime",
+        "Computer security",
+        "Cryptography",
+        "Artificial Intelligence"
+      ]
     }
   },
   "entries": {
-    "work_experience": [
+    "research": [
       {
         "match": "Research Associate",
         "contains": [
@@ -93,7 +94,9 @@
           "Break IT",
           "Research Associate"
         ]
-      },
+      }
+    ],
+    "work_experience": [
       {
         "match": "Founder, CTO",
         "contains": [

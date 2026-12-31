@@ -1,40 +1,198 @@
 {
   "resume": "Andrew_Kovalenko_Software_Engineer.pdf",
   "as_of": "2026-12-15",
-  "sections": ["profile", "contact", "skills", "summary", "work_experience", "education"],
-  "profile": {"name": "Andrew Kovalenko", "title": "Principal Software Engineer", "total_experience_months": 231},
+  "sections": [
+    "profile",
+    "contact",
+    "skills",
+    "summary",
+    "work_experience",
+    "education"
+  ],
+  "profile": {
+    "name": "Andrew Kovalenko",
+    "title": "Principal Software Engineer",
+    "total_experience_months": 231
+  },
   "contact": {
-    "emails": ["newjob4andrew@gmail.com"],
-    "phones": ["+1 (858) 522 9263"],
-    "links": ["andrewkovalenko.com", "github.com/andrewkovalenko", "stackoverflow.com/story/andrewkovalenko",
-              "linkedin.com/in/kovalenkoandrey"],
-    "links_optional": ["andrewkovalenko.com/engineer"]
+    "emails": [
+      "newjob4andrew@gmail.com"
+    ],
+    "phones": [
+      "+1 (858) 522 9263"
+    ],
+    "links": [
+      "github.com/andrewkovalenko",
+      "stackoverflow.com/story/andrewkovalenko",
+      "linkedin.com/in/kovalenkoandrey"
+    ],
+    "links_optional": [
+      "andrewkovalenko.com/engineer"
+    ]
   },
   "lists": {
-    "skills": {"contains": ["JavaScript/TypeScript", "Node.js", ".NET", "Android", "Apache Cordova", "Knockout.js",
-                            "Kubernetes", "Yeoman", "Kanban", "Problem Solving", "Planning"],
-               "excludes": ["tech geek", "Microsoft"]},
-    "summary": {"contains": ["I’m a tech geek and STEM evangelist", "Pair programming, technical design",
-                             "practices in the team under my lead"],
-                "excludes": ["Office 365 Search", "Gulp, Grunt"]}
+    "skills": {
+      "contains": [
+        "JavaScript/TypeScript",
+        "Node.js",
+        ".NET",
+        "Android",
+        "Apache Cordova",
+        "Knockout.js",
+        "Kubernetes",
+        "Yeoman",
+        "Kanban",
+        "Problem Solving",
+        "Planning"
+      ],
+      "excludes": [
+        "tech geek",
+        "Microsoft"
+      ]
+    },
+    "summary": {
+      "contains": [
+        "I’m a tech geek and STEM evangelist",
+        "Pair programming, technical design",
+        "practices in the team under my lead"
+      ],
+      "excludes": [
+        "Office 365 Search",
+        "Gulp, Grunt"
+      ]
+    }
   },
   "entries": {
     "work_experience": [
-      {"type": "highlights", "contains": ["14 years in software development", "Proven record of delivering"],
-       "excludes": ["Microsoft"]},
-      {"dates": "October 2021 - now", "contains": ["Microsoft", "Office 365 Search", "safe and cost"], "excludes": ["Sage"]},
-      {"dates": "September 2020 - October 2021", "contains": ["Sage", "AI-powered experiences", "brown bag"], "excludes": ["ServiceNow"]},
-      {"dates": "September 2018 - June 2020", "contains": ["ServiceNow", "Platform Search", "interview new candidates"], "excludes": ["TurboTax"]},
-      {"dates": "December 2014 - August 2018", "contains": ["Intuit", "TurboTax Online", "Project Fuego framework"], "excludes": ["Mobin"]},
-      {"dates": "September 2013 - January 2016", "contains": ["UIT", "Mobin", "Order tracker"], "excludes": ["Burger King"]},
-      {"dates": "May 2014 - December 2014", "contains": ["Tillster", "Burger King Mobile App"], "excludes": ["PBS"]},
-      {"dates": "June 2013 - April 2014", "contains": ["CTI", "PBS", "mentored teammates"], "excludes": ["MMIT"]},
-      {"dates": "Nov 2010 - May 2013", "contains": ["UA Rank", "MMIT", "Social Putts"], "excludes": ["ESMS"]},
-      {"dates": "May 2008 - Oct 2010", "contains": ["Khartep", "ESMS"], "excludes": ["WHeat"]},
-      {"dates": "Aug 2007 - Apr 2008", "contains": ["TEC-3", "WHeat"], "excludes": ["Airspace University"]}
+      {
+        "type": "highlights",
+        "contains": [
+          "14 years in software development",
+          "Proven record of delivering"
+        ],
+        "excludes": [
+          "Microsoft"
+        ]
+      },
+      {
+        "dates": "October 2021 - now",
+        "contains": [
+          "Microsoft",
+          "Office 365 Search",
+          "safe and cost"
+        ],
+        "excludes": [
+          "Sage"
+        ]
+      },
+      {
+        "dates": "September 2020 - October 2021",
+        "contains": [
+          "Sage",
+          "AI-powered experiences",
+          "brown bag"
+        ],
+        "excludes": [
+          "ServiceNow"
+        ]
+      },
+      {
+        "dates": "September 2018 - June 2020",
+        "contains": [
+          "ServiceNow",
+          "Platform Search",
+          "interview new candidates"
+        ],
+        "excludes": [
+          "TurboTax"
+        ]
+      },
+      {
+        "dates": "December 2014 - August 2018",
+        "contains": [
+          "Intuit",
+          "TurboTax Online",
+          "Project Fuego framework"
+        ],
+        "excludes": [
+          "Mobin"
+        ]
+      },
+      {
+        "dates": "September 2013 - January 2016",
+        "contains": [
+          "UIT",
+          "Mobin",
+          "Order tracker"
+        ],
+        "excludes": [
+          "Burger King"
+        ]
+      },
+      {
+        "dates": "May 2014 - December 2014",
+        "contains": [
+          "Tillster",
+          "Burger King Mobile App"
+        ],
+        "excludes": [
+          "PBS"
+        ]
+      },
+      {
+        "dates": "June 2013 - April 2014",
+        "contains": [
+          "CTI",
+          "PBS",
+          "mentored teammates"
+        ],
+        "excludes": [
+          "MMIT"
+        ]
+      },
+      {
+        "dates": "Nov 2010 - May 2013",
+        "contains": [
+          "UA Rank",
+          "MMIT",
+          "Social Putts"
+        ],
+        "excludes": [
+          "ESMS"
+        ]
+      },
+      {
+        "dates": "May 2008 - Oct 2010",
+        "contains": [
+          "Khartep",
+          "ESMS"
+        ],
+        "excludes": [
+          "WHeat"
+        ]
+      },
+      {
+        "dates": "Aug 2007 - Apr 2008",
+        "contains": [
+          "TEC-3",
+          "WHeat"
+        ],
+        "excludes": [
+          "Airspace University"
+        ]
+      }
     ],
     "education": [
-      {"dates": "2002 - 2009", "contains": ["Ukrainian National Airspace University", "Master of Computer Science"], "excludes": ["TEC-3"]}
+      {
+        "dates": "2002 - 2009",
+        "contains": [
+          "Ukrainian National Airspace University",
+          "Master of Computer Science"
+        ],
+        "excludes": [
+          "TEC-3"
+        ]
+      }
     ]
   }
 }

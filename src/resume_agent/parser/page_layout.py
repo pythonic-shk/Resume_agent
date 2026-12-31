@@ -1,13 +1,13 @@
 """Page-level layout: margin headings, reading order for the whole page, and layout marks."""
-from typing import List, Optional, Tuple
+from typing import Sequence, List, Optional, Tuple
 
 import pymupdf
 
-from ..model.layout import Line, Segment
-from .config import ParserSettings
-from .headings import HeadingMatcher
-from .reading_order import ReadingOrder
-from .segments import SegmentOps
+from resume_agent.model.layout import Line, Segment
+from resume_agent.parser.config import ParserSettings
+from resume_agent.parser.headings import HeadingMatcher
+from resume_agent.parser.reading_order import ReadingOrder
+from resume_agent.parser.segments import SegmentOps
 
 
 class HeadingRailDetector:
@@ -59,19 +59,24 @@ class PageLayout:
     def __init__(self, rails: HeadingRailDetector, reading_order: ReadingOrder):
         self._rails, self._order = rails, reading_order
 
-    def arrange(self, segs: List[Segment]) -> List[Line]:
+    def arrange(self, segs: List[Segment], narrow: Sequence[float] = (),
+                single_from: Optional[float] = None) -> List[Line]:
+        if single_from is not None:  # a margin-date page: one column under its header
+            head = [s for s in segs if s.cy < single_from]
+            body = [s for s in segs if s.cy >= single_from]
+            return self._order.order(head, (), narrow) + self._order.emit(body, ())
         sizes = sorted(s.size for s in segs if not s.table for _ in s.text.split())
         found = self._rails.detect(segs, sizes[len(sizes) // 2] if sizes else 10)
         if not found:
-            return self._order.order(segs, ())
+            return self._order.order(segs, (), narrow)
         rail, rest = found
         tops = [h.y0 - 8 for h in rail] + [float("inf")]
-        lines = self._order.order([s for s in rest if s.cy < tops[0]], ())
+        lines = self._order.order([s for s in rest if s.cy < tops[0]], (), narrow)
         for i, h in enumerate(rail):
             lines.append(Line(text=h.text, size=h.size, bold=h.bold, bbox=(h.x0, h.y0, h.x1, h.y1),
                               stream=(), rail=True, src=h.src))
             band = [s for s in rest if tops[i] <= s.cy < tops[i + 1]]
-            lines += self._order.order(band, (("band", i),))
+            lines += self._order.order(band, (("band", i),), narrow)
         return lines
 
 

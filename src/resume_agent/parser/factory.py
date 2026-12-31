@@ -5,24 +5,24 @@ object here (another OCR source, another clock, your own vocabulary) without tou
 """
 from typing import Optional
 
-from .clock import Clock, SystemClock
-from .config import ParserSettings, Vocabulary
-from .contact import ContactExtractor, ContactLeftovers, HandleRepairer, NameFinder
-from .dates import DateParser, ExperienceCalculator
-from .document_reader import DocumentReader, PageReader
-from .entries import EntryBuilder
-from .headings import HeadingMatcher
-from .ocr import MarginReader, OcrTextSource
-from .page_layout import HeadingRailDetector, PageLayout
-from .post_processing import EntryNoiseFilter, ResearchRelabeler, SummaryContactMover, UnknownHeadingResolver
-from .profile import ProfileBuilder, TitleFinder
-from .reading_order import ColumnCandidateFinder, ColumnClassifier, ReadingOrder
-from .resume_parser import ResumeParser
-from .section_builders import ItemSplitter, SectionBuilderRegistry
-from .sectionizer import Sectionizer
-from .segments import SegmentBuilder
-from .tables import RuledTableDetector, TableExtractor
-from .words import NativeTextSource, WordExtractor
+from resume_agent.parser.clock import Clock, SystemClock
+from resume_agent.parser.config import ParserSettings, Vocabulary
+from resume_agent.parser.contact import ContactExtractor, ContactLeftovers, HandleRepairer, NameFinder
+from resume_agent.parser.dates import DateParser, ExperienceCalculator
+from resume_agent.parser.document_reader import DocumentReader, PageReader
+from resume_agent.parser.entries import EntryBuilder
+from resume_agent.parser.headings import HeadingMatcher
+from resume_agent.parser.ocr import MarginReader, OcrTextSource
+from resume_agent.parser.page_layout import HeadingRailDetector, PageLayout
+from resume_agent.parser.post_processing import EntryNoiseFilter, HyphenatedTitleJoiner, SkillLabelCleaner, SummaryContactMover, UnknownHeadingResolver
+from resume_agent.parser.profile import ProfileBuilder, TitleFinder
+from resume_agent.parser.reading_order import ColumnCandidateFinder, ColumnClassifier, ReadingOrder
+from resume_agent.parser.resume_parser import ResumeParser
+from resume_agent.parser.section_builders import ItemSplitter, SectionBuilderRegistry
+from resume_agent.parser.sectionizer import Sectionizer
+from resume_agent.parser.segments import SegmentBuilder
+from resume_agent.parser.tables import RuledTableDetector, TableExtractor
+from resume_agent.parser.words import NativeTextSource, WordExtractor
 
 
 def build_parser(settings: Optional[ParserSettings] = None, vocab: Optional[Vocabulary] = None,
@@ -46,7 +46,7 @@ def build_parser(settings: Optional[ParserSettings] = None, vocab: Optional[Voca
     return ResumeParser(
         vocab=vocab, reader=reader, sectionizer=Sectionizer(vocab, headings, dates),
         resolver=UnknownHeadingResolver(vocab, dates),
-        steps=[ResearchRelabeler(dates), SummaryContactMover(vocab), EntryNoiseFilter(vocab)],
+        steps=[SummaryContactMover(vocab), EntryNoiseFilter(vocab), SkillLabelCleaner(), HyphenatedTitleJoiner()],
         splitter=splitter,
         contacts=ContactExtractor(vocab, NameFinder(headings), HandleRepairer()),
         leftovers=ContactLeftovers(vocab),

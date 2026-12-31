@@ -10,7 +10,7 @@ from resume_agent.model.resume import RawResume
 from resume_agent.model.validation import GroundingLevel, Severity, Status
 from resume_agent.validator.factory import build_validator
 
-from resume_agent.tests.validator.helpers import CASES, SCANNED, parsed, pdf, with_data
+from resume_agent.tests.validator.helpers import EXAMPLE_DOMAIN_CASES, SCHOOL_IN_HEADER_CASES, CASES, SCANNED, parsed, pdf, with_data
 
 TEXT_CASES = [c for c in CASES if c not in SCANNED]
 
@@ -29,6 +29,12 @@ def problems(rep, code=None, section=None):
 def test_a_correct_parse_has_no_warnings_or_errors(case):
     rep = report(case)
     found = [(i.section, i.code, i.location) for i in rep.all_issues()]
+    if case in EXAMPLE_DOMAIN_CASES:
+        assert found == [("contact", "PLACEHOLDER_VALUE", "contact")], f"{case}: {found}"
+        return
+    if case in SCHOOL_IN_HEADER_CASES:
+        assert found == [("profile", "EDUCATION_IN_PROFILE", "details")], f"{case}: {found}"
+        return
     assert rep.status == Status.VALID and not found, f"{case}: {found}"
 
 
@@ -108,8 +114,8 @@ def test_missing_source_reference_is_caught():
 
 def test_an_entry_without_its_own_reference_is_caught():
     rep = build_validator().validate(
-        with_data("cv1", lambda d: d["work_experience"][1].update(source_reference=[])), pdf("cv1"))
-    assert [i.location for i in problems(rep, "REF_MISSING", "work_experience")] == ["entry 1"]
+        with_data("cv1", lambda d: d["work_experience"][0].update(source_reference=[])), pdf("cv1"))
+    assert [i.location for i in problems(rep, "REF_MISSING", "work_experience")] == ["entry 0"]
 
 
 def test_a_page_that_does_not_exist_is_caught():

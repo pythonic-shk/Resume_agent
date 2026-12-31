@@ -33,6 +33,7 @@ class ReviewScorer:
         if unanswered:
             score = min(score, s.review_unanswered_cap)
             caps.append("flagged, and the model review gave no usable answer")
-        if all(o == ReviewOutcome.UNCHANGED for o in outcomes):
+        capped_by_check = any(reason in s.issue_caps for reason in caps)  # a model's "fine" does not lift it
+        if all(o == ReviewOutcome.UNCHANGED for o in outcomes) and not capped_by_check:
             score = max(score, min(score + s.review_agree_bonus, s.review_agree_ceiling))
         return confidence.model_copy(update={"score": round(score, 1), "caps": caps})

@@ -8,21 +8,22 @@ the parser uses, so adding a keyword never means touching parsing logic.
 SECTIONS = {
     "coursework": ["coursework", "course work", "relevant coursework"],
     "learning": ["learning", "currently learning"],
-    "responsibilities": ["positions of responsibility", "extra curriculars", "extra curricular",
-                         "extracurriculars", "leadership roles", "volunteering"],
+    "responsibilities": ["positions of responsibility", "leadership roles", "volunteering"],
     "summary": ["summary", "professional summary", "career summary", "objective",
                 "career objective", "profile summary", "about me", "about", "profile"],
     "contact": ["contact", "contact details", "contact information", "personal details",
                 "personal information", "contact info", "personal info"],
     "links": ["links", "social links", "online profiles", "profiles"],
-    "skills": ["skills", "technical skills", "key skills", "core competencies",
+    "skills": ["learning", "skills", "technical skills", "key skills", "core competencies",
                "skill set", "technologies", "tools", "technical expertise", "expertise", "areas of expertise", "tech",],
     "work_experience": ["experience", "experience summary", "summary of experience",
                         "work experience", "professional experience",
                         "employment", "employment history", "employment record", "work history",
                         "career history", "relevant experience", "professional background",
                         "work history internships", "experience internships", "internships",
-                        "professional experience", "research experience",],
+                        "professional experience",],
+    "research": ["research", "research experience",
+                 "research and development"],
     "education": ["education", "academic background", "academics", "academic details",
                   "educational qualification", "educational qualifications", "graduate",
                     "undergraduate", "postgraduate", "qualifications", "academic qualifications", 
@@ -40,13 +41,18 @@ SECTIONS = {
                      "awards and publications", "awards", "publications", "publications and patents",
                      "publications and presentations", "publications and awards"],
     "languages": ["languages"],
-    "interests": ["area of interest", "interests", "interest", "hobbies", "hobbies and interests", "interests and hobbies","research", "research and interests",
-                 "research and development", "research interests", "extracurricular activities", "extracurriculars", "extracurricular activities and interests",
-                  "extracurricular activities", "research interests", "research and interests", "research and development",
-                  "areas of interest", "areas of interest", "loves", "passions", "passion", "passionate about", "passion and interests",],
+    "interests": ["area of interest", "interests", "interest", "hobbies", "hobbies and interests",
+                  "interests and hobbies", "extracurricular activities", "extracurriculars",
+                  "extracurricular activities and interests", "extra curricular activities",
+                  "extra curriculars", "extra curricular", "extracurricular", "areas of interest",
+                  "research interests", "research interest", "research and interests", "loves", "passions", "passion", "passionate about", "passion and interests",],
     "reference": ["references", "reference", "referees"],
 }
 
+
+# Sub-labels inside a skills section: they group skills and are not skills themselves.
+SKILL_SUBLABELS = ("programming", "front-end development", "back-end development", "frameworks",
+                   "database", "databases", "software", "libraries", "tools", "languages")
 
 # Words that mark a job or degree title, grouped by field.
 TITLE_GROUPS = {
@@ -89,6 +95,8 @@ KEYWORD_PATTERNS = (
     ("certif|licen[sc]", "certification"),
     ("award|achiev|accomplish|honou?r|scholarship", "achievements"),
     ("project", "projects"),
+    ("research", "research"),
+    ("extra[\\s-]*curricular", "interests"),
     ("experience|employment|internship", "work_experience"),
     ("educat|academic|qualification", "education"),
     ("skill|competenc|proficienc|expertise", "skills"),

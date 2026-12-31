@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from resume_agent.model.layout import Line
 from resume_agent.parser.config import Vocabulary
+from resume_agent.parser.link_targets import LinkTextResolver
 from resume_agent.parser.contact_extras import ShortPhoneFinder, SplitAddressRepairer
 from resume_agent.parser.headings import HeadingMatcher
 from resume_agent.parser.ocr import MarginReading
@@ -22,6 +23,7 @@ class ContactDetails(BaseModel):
     links: List[str] = Field(default_factory=list)
     # (page, rect) of every hyperlink the links above were read from: where to point source_reference
     link_boxes: List[Tuple[int, Tuple[float, float, float, float]]] = Field(default_factory=list)
+    link_targets: List[str] = Field(default_factory=list)  # the address of each of those, in order
 
 
 class NameFinder:
@@ -44,7 +46,8 @@ class NameFinder:
                         or compact(part) in ("resume", "curriculumvitae", "cv")):
                     continue
                 score = (2 * line.size / biggest + (0.5 if 2 <= len(words) <= 4 else 0)
-                         + 2 * any(len(w) > 2 and w.lower().strip(".,") in handles for w in words))
+                         + 2 * (line.size >= 0.6 * biggest  # a handle printed beside an icon is not the name
+                                and any(len(w) > 2 and w.lower().strip(".,") in handles for w in words)))
                 if score > best_score:
                     best, best_score = part, score
         return best
@@ -96,7 +99,9 @@ class ContactExtractor:
                            for pg, box in body_boxes)]  # hidden links
         links = [part for _, _, u in annotations for part in re.split(r"[\s|•·●▪;,]+", unquote(u))
                  if re.match(r"mailto:|tel:", part) or re.search(r"\w\.\w{2,}", part)]
-        links += [u.rstrip(".)") for u in v.url.findall(text)]
+        opened = [unquote(u) for _, _, u in annotations]
+        links += [u for u in (u.rstrip(".)") for u in v.url.findall(text))
+                  if not LinkTextResolver().shown_text_only(u, opened)]
         links += self._split_urls.find(doc[0])
         emails = v.email.findall(text)
         for u in links:
@@ -119,7 +124,8 @@ class ContactExtractor:
         handles = " ".join([e.split("@")[0] for e in emails] + profiles).lower()
         return ContactDetails(name=self._names.pick(lines, handles), emails=emails,
                               phones=list(dict.fromkeys(phones)), links=list(unique.values()),
-                              link_boxes=[(pg, (r.x0, r.y0, r.x1, r.y1)) for pg, r, _ in annotations])
+                              link_boxes=[(pg, (r.x0, r.y0, r.x1, r.y1)) for pg, r, _ in annotations],
+                              link_targets=[unquote(u) for _, _, u in annotations])
 
     @staticmethod
     def _balanced(phone: str) -> str:

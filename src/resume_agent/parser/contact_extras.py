@@ -2,14 +2,9 @@
 import re
 from typing import List, Optional, Sequence
 
+from resume_agent.places import PlaceMatcher
+
 _NINE = re.compile(r"(?<![\w/+.-])\d{9}(?![\w/.-])")
-
-# a last part that marks a header line such as "Mapo-gu, Seoul, Republic of Korea" as an address
-_COUNTRIES = ("india", "republic of korea", "south korea", "korea", "united states", "usa", "u.s.a",
-              "united kingdom", "uk", "canada", "australia", "germany", "france", "singapore", "china",
-              "japan", "netherlands", "ireland", "pakistan", "bangladesh", "nepal", "sri lanka", "uae",
-              "united arab emirates", "brazil", "spain", "italy")
-
 
 class ShortPhoneFinder:
     """A bare 9-digit number is a phone only when it shares its line with an email address."""
@@ -37,12 +32,10 @@ class SplitAddressRepairer:
 
 
 class HeaderAddressFinder:
-    """An address written under the name, with no "Contact" heading above it."""
+    """A location written under the name, with no "Contact" heading above it."""
+
+    def __init__(self, places: Optional[PlaceMatcher] = None):
+        self._places = places or PlaceMatcher()
 
     def find(self, header: Sequence[str]) -> Optional[str]:
-        for text in header[:6]:
-            parts = [p.strip() for p in text.split(",")]
-            if (2 <= len(parts) <= 5 and len(text.split()) <= 10 and "|" not in text and "@" not in text
-                    and parts[-1].casefold().rstrip(". ") in _COUNTRIES):
-                return text
-        return None
+        return next((text for text in header[:10] if "|" not in text and self._places.is_place(text)), None)

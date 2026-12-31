@@ -4,6 +4,7 @@ from typing import Dict, List, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 from resume_agent.model.layout import Line
+from resume_agent.parser.column_edges import MarginLabelMerger, NarrowGutterFinder
 from resume_agent.parser.ocr import MarginReader, MarginReading, OcrSizeEstimator
 from resume_agent.parser.page_furniture import PageFurnitureFilter
 from resume_agent.parser.page_layout import LayoutMarker, PageLayout
@@ -26,16 +27,20 @@ class PageReader:
                  tables: TableExtractor, layout: PageLayout):
         self._native, self._ocr = native, ocr
         self._builder, self._tables, self._layout = builder, tables, layout
+        self._gutters, self._margin_labels = NarrowGutterFinder(builder.min_gutter), MarginLabelMerger()
 
     def read(self, page, number: int) -> List[Line]:
         scanned = ScannedPageDetector.is_scanned(page)
         words = (self._ocr if scanned else self._native).words(page)
         tables, words = self._tables.extract(page, words, ())
-        segs = self._builder.make_segments(words) if words else []
+        edges = [] if scanned else self._gutters.edges(words, page.rect.width)
+        segs = self._builder.make_segments(words, edges) if words else []
         if scanned:
             segs = OcrSizeEstimator.estimate(segs)
         lines = self._layout.arrange(self._builder.collapse_grids(
-            self._builder.merge_label_values(self._builder.merge_date_rail(segs + tables))))
+            self._builder.merge_label_values(
+                self._builder.merge_date_rail(self._margin_labels.apply(
+                    self._builder.join_split_dates(segs + tables), page.rect.width)))), edges, self._margin_labels.single_from)
         LayoutMarker.mark(page, lines)
         for ln in lines:
             ln.page = number

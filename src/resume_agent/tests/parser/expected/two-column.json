@@ -25,13 +25,10 @@
     "phones": [
       "+1 (415) 555-0142"
     ],
-    "links": [
-      "linkedin.com/in/sarahchen-dev",
-      "github.com/sarahchen-dev"
-    ],
     "links_optional": [
       "github.com/sarahchen-dev/promptdiff"
-    ]
+    ],
+    "links": []
   },
   "lists": {
     "summary": {
@@ -88,8 +85,8 @@
     },
     "links": {
       "items": [
-        "linkedin.com/in/sarahchen-dev",
-        "github.com/sarahchen-dev"
+        "https://linkedin.com/in/sarahchen-dev",
+        "https://github.com/sarahchen-dev"
       ]
     }
   },

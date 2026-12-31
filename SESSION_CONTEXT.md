@@ -236,6 +236,40 @@ Samples (`tests/parser/resumes/`): 9 text resumes are `valid`, confidence 100; s
 
 ## 10. Known points to look at
 
+### 30 December 2026 (fourth round)
+- Owner's rules: locations in the header go to `contact.address` (`resume_agent/places.py`); links are output
+  as the address they open, not the printed text (`parser/link_targets.py`); "Research Interests" is
+  interests (only "Research" / "Research Experience" are research); "Learning" is skills.
+- Validator: address, link or schooling in profile; link label instead of address; ambiguous
+  research/interests sections. Each caps the section at 75. The place list is not exhaustive.
+- Expected files changed: cv1, resume_1, two-column, vivid-single, Andrew; the reference-text test accepts
+  hyperlink targets; resume_with_tables now expects the education-in-profile warning.
+
+
+### 29 December 2026 (third round)
+- Owner's rules: template addresses (example.com, youremail, name@, name.) are flagged; web links leave
+  `contact` when the resume has its own "Links" section; education entries keep everything under `lines`
+  (no title/company); teaching experience counts in total experience.
+- Validator: skills in profile, proficiency listed as a language, merged education entries, sections cut
+  short (`CutSectionRule`). New LLM task `misfiled_lines` for flagged profiles (fake model only so far);
+  an "unchanged" answer no longer raises a score capped by a check.
+- Expected files changed: two-column, vivid-single (contact links); their validator tests expect the
+  placeholder warning.
+- Open: Ankan's skill chips are flagged but not moved; LLM tasks for the other issue codes.
+
+
+### 29 December 2026 (second round of feedback)
+- Owner's decision: every research heading -> `research` (with or without dates); extracurricular headings ->
+  `interests` only. `ResearchRelabeler` removed. Total experience still counts work entries only, so research
+  posts no longer count (cv1: 50 -> 27 months; its expected file updated). Jake and Byungjin totals are accepted.
+- Added: `resume_agent/pdfwords.py` (splits run-together sentences; used by parser and validator), wrapped
+  bullet lines stay with their entry, skill sub-labels dropped, `header_text.py`, split margin dates joined.
+- Sohan and Monisha layouts fixed: `parser/column_edges.py` (narrow gutter; margin dates and labels read
+  with their row), hyphenated school names joined. No dedicated unit tests for these rules yet.
+- Open: Ankan chips, Vishwajeet bullets, section map / line ledger for missing content, LLM tasks for the
+  new issue codes, whether teaching and research posts count in total experience.
+
+
 ### Added 25 December 2026 (from UI feedback on 8 resumes)
 - Parser: soft and Unicode hyphens read between dates (layout detection keeps the old pattern,
   `layout_date_range`); long title lines with a right-aligned range; `page_furniture.py` removes repeated

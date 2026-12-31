@@ -254,6 +254,11 @@ def test_source_reference_shape(case, name):
     report(case, f"{name} source_reference", problems)
 
 
+def link_targets(case) -> set:
+    with pymupdf.open(HERE / "resumes" / CASES[case]["resume"]) as doc:
+        return {link["uri"] for page in doc for link in page.get_links() if link.get("uri")}
+
+
 @pytest.mark.parametrize("case,name", params(lambda s: s["sections"]))
 def test_source_reference_text(case, name):
     """The referenced positions must hold the section's own content, and no other."""
@@ -266,7 +271,7 @@ def test_source_reference_text(case, name):
         for text in needed:
             result = is_referenced(text)
             checked.append(result is not None)
-            if result is False:
+            if result is False and text not in link_targets(case):  # a link's address is not printed
                 problems.append(f"{label}not at referenced position: {text!r}")
         problems.extend(f"{label}reference also covers: {t!r}" for t in forbidden if is_whole(t))
 

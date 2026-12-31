@@ -1,11 +1,13 @@
 """Reading the PDF at the positions a section cites."""
 from abc import ABC, abstractmethod
 from pathlib import Path
+from urllib.parse import unquote
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 import pymupdf
 from pydantic import BaseModel, Field
 
+from resume_agent.pdfwords import SpacedWordReader
 from resume_agent.model.source_reference import SourceReference
 from resume_agent.validator.config import ValidatorSettings
 from resume_agent.validator.normalizer import TextNormalizer
@@ -24,6 +26,7 @@ class PageLine(BaseModel):
     top: float
     bottom: float
     size: float
+    x0: float = 0.0
 
 
 class SourceTextProvider(ABC):
@@ -55,6 +58,10 @@ class SourceTextProvider(ABC):
 
     def hidden_words(self, page_id: int) -> List[Tuple[str, Tuple[float, float, float, float]]]:
         """Text the word list loses but the page still holds, with its box."""
+        return []
+
+    def link_targets(self, page_id: int) -> List[str]:
+        """The addresses the page's hyperlinks open."""
         return []
 
     def close(self) -> None:
@@ -90,7 +97,7 @@ class PdfSourceTextProvider(SourceTextProvider):
 
     def _page_words(self, page_id: int) -> list:
         if page_id not in self._words:
-            self._words[page_id] = self._doc[page_id].get_text("words")
+            self._words[page_id] = SpacedWordReader().words(self._doc[page_id])
         return self._words[page_id]
 
     def has_text_layer(self, page_id: int) -> bool:
@@ -128,7 +135,7 @@ class PdfSourceTextProvider(SourceTextProvider):
                 if key not in seen and box.contains(pymupdf.Point((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2)):
                     seen.add(key)
                     tokens += self._normalizer.tokens(word)
-        return SourceText(tokens=tokens)
+        return SourceText(tokens=tokens + self._spaced_words(tokens))
 
     ICON_GAP = 30.0  # points
 
@@ -141,6 +148,22 @@ class PdfSourceTextProvider(SourceTextProvider):
         icon = rect[2] - rect[0] <= self.ICON_GAP
         return icon and box.y0 <= y <= box.y1 and 0 <= box.x0 - rect[2] <= self.ICON_GAP
 
+    @staticmethod
+    def _spaced_words(tokens: List[str]) -> List[str]:
+        """"w", "e", "b" on the page also vouch for "web"."""
+        words, run = [], ""
+        for token in tokens + [""]:
+            if len(token) == 1 and token.isalpha():
+                run += token
+                continue
+            if len(run) >= 3:
+                words.append(run)
+            run = ""
+        return words
+
+    def link_targets(self, page_id: int) -> List[str]:
+        return [unquote(link["uri"]) for link in self._doc[page_id].get_links() if link.get("uri")]
+
     def page_lines(self, page_id: int) -> List[PageLine]:
         lines = []
         for block in self._doc[page_id].get_text("dict")["blocks"]:
@@ -148,7 +171,7 @@ class PdfSourceTextProvider(SourceTextProvider):
                 text = "".join(s["text"] for s in line["spans"]).strip()
                 if text:
                     lines.append(PageLine(text=text, top=line["bbox"][1], bottom=line["bbox"][3],
-                                          size=max(s["size"] for s in line["spans"])))
+                                          size=max(s["size"] for s in line["spans"]), x0=line["bbox"][0]))
         return lines
 
     def hidden_words(self, page_id: int) -> List[Tuple[str, Tuple[float, float, float, float]]]:

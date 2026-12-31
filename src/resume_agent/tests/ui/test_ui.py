@@ -44,7 +44,8 @@ def test_analysis_and_presentation():
     analysis = clean("../../evil.pdf")
     assert analysis.filename == "evil.pdf" and analysis.data["profile"]["name"]
     presenter = ReportPresenter()
-    assert presenter.headline(analysis.report) == ("valid", 100.0, True)
+    # the sample's "@example.com" address is flagged as a placeholder
+    assert presenter.headline(analysis.report) == ("valid with warnings", 87.6, True)
     assert [v.name for v in presenter.sections(analysis.report)] == list(analysis.report.sections)
 
 
@@ -63,7 +64,7 @@ def test_upload_shows_scores_and_saves_a_flag(tmp_path, monkeypatch):
     at = AppTest.from_file(APP, default_timeout=120).run()
     at.file_uploader[0].upload("two-column.pdf", Path(pdf(CASE)).read_bytes(), "application/pdf")
     at.run()
-    assert not at.exception and [m.value for m in at.metric] == ["valid", "100.0"]
+    assert not at.exception and [m.value for m in at.metric] == ["valid with warnings", "87.6"]
     at.text_input(key="note-skills").input("Go is missing")
     at.button(key="flag-skills").click().run()
     assert not at.exception and at.success

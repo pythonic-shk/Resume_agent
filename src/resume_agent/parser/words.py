@@ -6,8 +6,9 @@ from typing import List, Optional
 
 import pymupdf
 
-from ..model.layout import Segment
-from .config import Vocabulary
+from resume_agent.pdfwords import SpacedWordReader
+from resume_agent.model.layout import Segment
+from resume_agent.parser.config import Vocabulary
 
 
 class TextSource(ABC):
@@ -41,7 +42,7 @@ class WordExtractor:
                 spans += ln["spans"]
         words: List[Segment] = []
         boxes = self.small_boxes(page) if textpage is None else []
-        for x0, y0, x1, y1, text, block_id, line_id, _ in page.get_text("words", textpage=textpage):
+        for x0, y0, x1, y1, text, block_id, line_id, _ in SpacedWordReader().words(page, textpage):
             text = re.sub(r"[\ue000-\uf0a6\uf0a8-\uf0b6\uf0b8-\uf8ff]", "", text)  # icon glyphs
             c = pymupdf.Point((x0 + x1) / 2, (y0 + y1) / 2)
             s = next((s for s in spans if pymupdf.Rect(s["bbox"]).contains(c)), None)

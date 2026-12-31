@@ -1,10 +1,11 @@
 """Finding columns and putting the text of a page into human reading order."""
-from typing import List, Tuple
+from typing import Sequence, List, Tuple
 
-from ..model.layout import Line, Segment
-from .config import ParserSettings, Vocabulary
-from .headings import HeadingMatcher
-from .segments import SegmentBuilder, SegmentOps
+from resume_agent.model.layout import Line, Segment
+from resume_agent.parser.config import ParserSettings, Vocabulary
+from resume_agent.parser.headings import HeadingMatcher
+from resume_agent.parser.segments import SegmentBuilder, SegmentOps
+
 
 
 class ColumnClassifier:
@@ -51,14 +52,15 @@ class ColumnCandidateFinder:
     def __init__(self, settings: ParserSettings, headings: HeadingMatcher):
         self._settings, self._headings = settings, headings
 
-    def candidates(self, segs: List[Segment]) -> List[Tuple[int, List[Segment], List[Segment]]]:
+    def candidates(self, segs: List[Segment], narrow: Sequence[float] = ()) -> List[Tuple[int, List[Segment], List[Segment]]]:
         gutter, h, rows_of = self._settings.min_gutter, self._headings, SegmentOps.group_rows
         rows = rows_of(segs)
         found = []
         for x in sorted({round(s.x0 - 0.5, 1) for s in segs}):
+            clear = 0.0 if any(abs(x - e) < 1.5 for e in narrow) else gutter
             run, gate = [], None  # gate: the full-width row just above the run
             for row in rows + [None]:
-                blocked = row is None or any(s.x0 < x and s.x1 > x - gutter for s in row)
+                blocked = row is None or any(s.x0 < x and s.x1 > x - clear for s in row)
                 if not blocked:
                     run += row
                     continue
@@ -121,11 +123,11 @@ class ReadingOrder:
                          stream=path, src=s.src) for s in texts]
         return out
 
-    def order(self, segs: List[Segment], path: tuple) -> List[Line]:
+    def order(self, segs: List[Segment], path: tuple, narrow: Sequence[float] = ()) -> List[Line]:
         """Return the lines of a region in human reading order."""
         if not segs:
             return []
-        for _, left, right in self._finder.candidates(segs):
+        for _, left, right in self._finder.candidates(segs, narrow):
             kind = self._classifier.classify(left, right)
             block = left + right
             ids = {id(s) for s in block}
@@ -134,7 +136,7 @@ class ReadingOrder:
             above = [s for s in rest if s.cy < top]
             below = [s for s in rest if s.cy >= top]
             if kind == "columns":
-                middle = self.order(left, path + ("L",)) + self.order(right, path + ("R",))
+                middle = self.order(left, path + ("L",), narrow) + self.order(right, path + ("R",), narrow)
             elif kind == "labels":
                 middle = self.emit(block, path, merge=False)
             else:
@@ -143,5 +145,5 @@ class ReadingOrder:
                        for _, l, r in self._finder.candidates(block)):
                     continue
                 middle = self.emit(block, path)
-            return self.order(above, path) + middle + self.order(below, path)
+            return self.order(above, path, narrow) + middle + self.order(below, path, narrow)
         return self.emit(segs, path)

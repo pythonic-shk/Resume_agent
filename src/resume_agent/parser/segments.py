@@ -1,6 +1,6 @@
 """Building segments: pieces of text on one baseline, and merging the ones that belong together."""
 import re
-from typing import List
+from typing import Sequence, List
 
 from resume_agent.model.layout import Segment
 from resume_agent.parser.config import ParserSettings, Vocabulary
@@ -33,13 +33,17 @@ class SegmentBuilder:
         self._settings, self._vocab, self._headings = settings, vocab, headings
         self._ops = SegmentOps
 
+    @property
+    def min_gutter(self) -> float:
+        return self._settings.min_gutter
+
     def column_edges(self, rows) -> List[float]:
         """x positions where 4+ rows have a word starting after a clear space."""
         starts = [b.x0 for row in rows for a, b in zip(row, row[1:])
                   if b.x0 - a.x1 >= self._settings.min_gutter]
         return [x for x in starts if sum(abs(x - y) < 1.5 for y in starts) >= 4]
 
-    def make_segments(self, words: List[Segment]) -> List[Segment]:
+    def make_segments(self, words: List[Segment], forced: Sequence[float] = ()) -> List[Segment]:
         gutter, bullet = self._settings.min_gutter, self._vocab.bullet
         segs: List[Segment] = []
         rows = self._ops.group_rows(words)
@@ -49,6 +53,7 @@ class SegmentBuilder:
             for w in row[1:]:
                 gap = w.x0 - cur.x1
                 at_edge = gap >= gutter and any(abs(w.x0 - x) < 1.5 for x in edges)
+                at_edge = at_edge or (gap > 0 and any(abs(w.x0 - x) < 1 for x in forced))
                 if cur.box != w.box:  # two different tags, or a tag and plain text
                     join_words = False
                 elif cur.box:  # inside one tag: always one piece
@@ -92,6 +97,24 @@ class SegmentBuilder:
             if not xs:
                 out += row
         return out
+
+    def join_split_dates(self, segs: List[Segment]) -> List[Segment]:
+        """A range written over two lines in a margin, "May 2019 -" above "July 2019"."""
+        date = self._vocab.date
+        out, used = list(segs), set()
+        for first in segs:
+            if not re.fullmatch(rf"(?:{date})\s*[-–—]", first.text, re.I):
+                continue
+            below = [s for s in segs if id(s) not in used and s is not first and not s.table
+                     and 0 < s.y0 - first.y0 < 2 * first.size and s.x0 < first.x1 and s.x1 > first.x0
+                     and re.fullmatch(rf"(?:{date})|present|current", s.text, re.I)]
+            if below:
+                second = min(below, key=lambda s: s.y0)
+                used.add(id(second))
+                first.text = f"{first.text} {second.text}"
+                first.x0, first.x1 = min(first.x0, second.x0), max(first.x1, second.x1)
+                first.src = first.src + second.src
+        return [s for s in out if id(s) not in used]
 
     def merge_date_rail(self, segs: List[Segment]) -> List[Segment]:
         """Join each margin date with the title/company on the same baseline."""

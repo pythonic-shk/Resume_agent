@@ -5,5 +5,5 @@ resume_agent.code-workspace
 .python-version
 *.egg-info/
 __pycache__/
-.DS_store
+.DS_Store
 feedback/

@@ -13,7 +13,7 @@ from resume_agent.parser.text import Text, compact
 class HeadingStatistics:
     """What this resume's headings look like: how big, how styled, how decorated."""
 
-    ENTRY_SECTIONS = ("work_experience", "education", "projects", "responsibilities", "reference")
+    ENTRY_SECTIONS = ("work_experience", "education", "projects", "responsibilities", "reference", "research")
 
     def __init__(self, lines: List[Line], headings: HeadingMatcher):
         sizes = sorted(l.size for l in lines for _ in l.text.split())

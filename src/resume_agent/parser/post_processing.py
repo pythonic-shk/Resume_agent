@@ -5,6 +5,8 @@ from pathlib import Path
 from abc import ABC, abstractmethod
 from typing import List, Optional
 
+from resume_agent.parser.text import Text, refs_of_text
+from resume_agent.parser import vocabulary
 from resume_agent.parser.config import Vocabulary
 from resume_agent.parser.dates import DateParser
 from resume_agent.parser.section_content import SectionContent
@@ -54,15 +56,35 @@ class UnknownHeadingResolver:
         return unknown
 
 
-class ResearchRelabeler(SectionStep):
-    """Dated entries under an "interests" heading are research positions, not interests."""
-
-    def __init__(self, dates: DateParser):
-        self._dates = dates
+class HyphenatedTitleJoiner(SectionStep):
+    """"BANKURA CHRISTIAN COLLE-" / "GIATE SCHOOL" is one name, not a stray line and a title."""
 
     def apply(self, content):
-        if any(self._dates.date_range(t) for t in content.get("interests")):
-            content.rename("interests", "research")
+        for name in ("education", "work_experience"):
+            lines = content.lines.get(name, [])
+            for i in range(len(lines) - 2, -1, -1):
+                first, rest = lines[i], lines[i + 1]
+                if re.search(r"[A-Z]{3,}-$", first) and re.match(r"[A-Z]{3,}\b", rest):
+                    lines[i:i + 2] = [Text(first + rest, refs_of_text(first) + refs_of_text(rest))]
+
+
+class SkillLabelCleaner(SectionStep):
+    """Drops sub-labels filed as skills, and a "Languages" sub-heading that ended up with nothing."""
+
+    def apply(self, content):
+        for name, lines in content.lines.items():
+            lines[:] = [t for t in lines if not re.fullmatch(r"references? (are )?available (up)?on request\.?",
+                                                             t.strip(), re.I)]
+        skills = content.get("skills")
+        if not skills:
+            return
+        for i, text in enumerate(skills):  # "Languages | C, C++": the margin label of its row
+            label, column, rest = text.partition(" | ")
+            if column and label.casefold().strip(" :") in vocabulary.SKILL_SUBLABELS:
+                skills[i] = Text(rest, refs_of_text(text))
+        skills[:] = [t for t in skills if t.casefold().strip(" :") not in vocabulary.SKILL_SUBLABELS]
+        if "languages" in content.names() and not any(t != Vocabulary.NEW_BLOCK for t in content.get("languages")):
+            content.lines.pop("languages")
 
 
 class SummaryContactMover(SectionStep):

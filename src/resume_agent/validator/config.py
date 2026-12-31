@@ -41,7 +41,10 @@ class ValidatorSettings(BaseModel):
         "PROFILE_HOLDS_SECTION_TEXT": 50.0, "FURNITURE_IN_LIST": 75.0, "PHONE_MISSED": 75.0,
         "EMAIL_MISSED": 75.0, "NAME_NOT_PROMINENT": 75.0, "SPACED_HEADING_IN_PROFILE": 75.0,
         "SECTION_EMPTY": 75.0, "PLACEHOLDER_VALUE": 75.0, "PROFICIENCY_AMONG_SKILLS": 75.0,
-        "DUPLICATE_LINK": 90.0})
+        "DUPLICATE_LINK": 90.0, "LABEL_AS_ITEM": 90.0, "DATE_RANGE_SPLIT": 50.0,
+        "SKILLS_IN_PROFILE": 50.0, "SECTION_CUT_SHORT": 50.0, "ENTRIES_MERGED": 75.0,
+        "PROFICIENCY_IN_LANGUAGES": 75.0, "ADDRESS_IN_PROFILE": 75.0, "LINK_IN_PROFILE": 75.0,
+        "EDUCATION_IN_PROFILE": 75.0, "LINK_TEXT_NOT_ADDRESS": 75.0, "SECTION_AMBIGUOUS": 75.0})
     section_weights: Dict[str, float] = Field(default_factory=lambda: {
         "work_experience": 3.0, "profile": 2.0, "contact": 2.0, "education": 2.0, "skills": 1.0})
     other_section_weight: float = 0.5

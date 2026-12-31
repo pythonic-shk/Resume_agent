@@ -6,7 +6,6 @@
     "profile",
     "contact",
     "skills",
-    "learning",
     "education",
     "work_experience",
     "research"
@@ -50,11 +49,7 @@
         "command-line",
         "adobe CS",
         "css",
-        "various frameworks"
-      ]
-    },
-    "learning": {
-      "items": [
+        "various frameworks",
         "webgl",
         "swift",
         "rust",

@@ -7,7 +7,7 @@ from resume_agent.model.resume import RawResume
 from resume_agent.validator.config import ValidatorSettings
 from resume_agent.validator.factory import build_validator
 
-from resume_agent.tests.validator.helpers import CASES, SCANNED, FakeSource, parsed, pdf, ref, with_data
+from resume_agent.tests.validator.helpers import EXAMPLE_DOMAIN_CASES, SCHOOL_IN_HEADER_CASES, CASES, SCANNED, FakeSource, parsed, pdf, ref, with_data
 
 SETTINGS = ValidatorSettings(as_of=datetime.date(2026, 12, 15))
 REF = ref().model_dump()
@@ -37,7 +37,8 @@ def job(dates, *lines):
 @pytest.mark.parametrize("case", [c for c in CASES if c not in SCANNED])
 def test_a_correct_parse_scores_high(case):
     rep = run(case)
-    assert rep.confidence.verified and rep.confidence.score >= 95, rep.confidence
+    lowest = 85 if case in EXAMPLE_DOMAIN_CASES + SCHOOL_IN_HEADER_CASES else 95  # one section capped at 75
+    assert rep.confidence.verified and rep.confidence.score >= lowest, rep.confidence
     assert rep.confidence.coverage >= 0.95
 
 
