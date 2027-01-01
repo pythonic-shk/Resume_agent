@@ -5,7 +5,6 @@
     "profile",
     "contact",
     "education",
-    "links",
     "coursework",
     "skills",
     "work_experience",
@@ -41,19 +40,6 @@
     ]
   },
   "lists": {
-    "links": {
-      "contains": [
-        "deedydas",
-        "debarghyadas",
-        "DeedyDash007",
-        "debarghya_das",
-        "Debarghya-Das"
-      ],
-      "excludes": [
-        "CORNELL",
-        "Software Engineer"
-      ]
-    },
     "coursework": {
       "contains": [
         "Advanced Machine Learning",

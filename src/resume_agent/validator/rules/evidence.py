@@ -171,7 +171,13 @@ class MisplacedContactRule(SectionRule):
 
     def check(self, ctx: SectionContext) -> List[Issue]:
         details = ctx.value.details
-        checks = ((self.ADDRESS, self._places.is_place, "a location belongs in contact.address"),
+        def is_address(text):  # a lone city under "Indian Institute of" ends a school's name
+            i = details.index(text)
+            school = "," not in text and any(re.search(r"\b(?:university|institute|college|school)\b", t, re.I)
+                                             for t in details[max(0, i - 3):i])
+            return self._places.is_place(text) and not school
+
+        checks = ((self.ADDRESS, is_address, "a location belongs in contact.address"),
                   (self.LINK, self._LINK.search, "a web address belongs under contact or links"),
                   (self.EDUCATION, self._SCHOOL.search, "schooling belongs under education"))
         return [_issue(ctx, self.severity, code, "details", f"{why}: {found[0][:50]}")
@@ -353,7 +359,7 @@ class ValueShapeRule(SectionRule):
     _LABELS = ("programming", "front-end development", "back-end development", "frameworks", "database",
                "databases", "software", "libraries", "tools", "languages")
     severity = Severity.WARNING
-    _FAKE = re.compile(r"\.\.\.|…|^x+@x+\.|0{9,}|123-456-7890|fakeemail|example\.(?:com|org|net)|your[\w.-]*e?mail|yourname|^name[.@]|@name\.", re.I)
+    _FAKE = re.compile(r"\.\.\.|…|^x+@x+\.|0{9,}|123-456-7890|fakeemail|example\.(?:com|org|net)|your[\w.-]*e?mail|yourname|^name[.@]|@name\.|[@/.]test\.com\b|@localhost|\.invalid\b|john\.?doe|no-?reply|asdf|(\d)\1{7,}|1234567890|555[-. ]?01\d\d", re.I)
 
     def applies_to(self, section_name: str) -> bool:
         return section_name not in ENTRY_SECTIONS + ("profile",)

@@ -17,8 +17,8 @@ class Reviewer:
     def review(self, report: ValidationReport) -> ValidationReport:
         """A copy of the report with ``reviews`` filled. Anything but "nothing is wrong" leaves
         the section and the resume at ``needs_review``."""
-        if report.status == Status.REJECTED:
-            return report
+        if report.status == Status.REJECTED or any(i.code == "HIDDEN_TEXT" for i in report.issues):
+            return report  # hidden text may be planted instructions: do not send any of it to a model
         results, calls, down = [], 0, ""
         for task in self._tasks:
             for finding in task.find(report.sections):

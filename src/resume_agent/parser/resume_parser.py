@@ -7,10 +7,9 @@ import pymupdf
 
 from resume_agent.model.layout import Line
 from resume_agent.model.resume import RawResume, Resume
-from resume_agent.model.sections import Contact, ListSection, OtherSection
+from resume_agent.model.sections import Contact, ListSection, OtherSection, SkillsSection, UnnamedSection
 from resume_agent.parser.contact import ContactDetails, ContactExtractor, ContactLeftovers
 from resume_agent.parser.contact_extras import HeaderAddressFinder
-from resume_agent.parser.link_targets import LinkTextResolver, bare
 from resume_agent.places import PlaceMatcher
 from resume_agent.parser.header_text import LetterSpacingJoiner, LinkFragmentFilter
 from resume_agent.parser.dates import ExperienceCalculator
@@ -20,10 +19,12 @@ from resume_agent.parser.profile import ProfileBuilder
 from resume_agent.parser.references import ReferenceBook, ReferenceFactory
 from resume_agent.parser.config import Vocabulary
 from resume_agent.parser.section_builders import ItemSplitter, SectionBuilderRegistry
+from resume_agent.parser.text import refs_of_text
 from resume_agent.parser.section_content import SectionContent
 from resume_agent.parser.sectionizer import Sectionizer
 
 ENTRY_SECTIONS = ("work_experience", "education", "research")
+_TABLE_HEADER = re.compile(r"\b(?:year|degree|examination|institution|board|cgpa|percentage)\b", re.I)
 SPLIT_INTO_ITEMS = ("profile", "contact", "links", "interests", "learning")
 
 
@@ -74,7 +75,7 @@ class ResumeParser:
         sections = self._build_sections(content, details)
         self._note_contact_positions(book, read, body, details)
         self._move_header_address(header, sections["contact"], book, read, content)
-        header = self._spacing.apply(header)
+        header = self._move_header_fields(self._spacing.apply(header), sections, book)
 
         jobs = sections.get("work_experience", [])
         profile = self._profiles.build(details.name, header, jobs, self._experience.total(jobs))
@@ -86,7 +87,7 @@ class ResumeParser:
 
         resume = self._assemble(profile, sections, book, warnings)
         resume.profile.last_updated = read.last_updated
-        self._file_web_links(resume, details)
+        self._file_unnamed(resume, read, content)
         if debug:
             DebugOverlay.draw(doc, read.lines, debug)
         raw = RawResume(source_file=str(path), data=resume.model_dump())
@@ -106,23 +107,45 @@ class ResumeParser:
         sections: Dict[str, object] = {"contact": contact}
         for name in content.names():
             if name == "contact":
-                contact.address, contact.other = self._leftovers.parse(content.lines["contact"])
+                contact.address, contact.other = self._leftovers.parse(content.lines["contact"], details.links)
             else:
                 sections[name] = self._builders.builder_for(name).build(content.lines[name])
         return sections
 
     @staticmethod
-    def _file_web_links(resume: Resume, details: ContactDetails) -> None:
-        """A resume with its own "Links" section keeps web addresses there, not in ``contact``."""
-        section = getattr(resume, "links", None)
-        if not (section and section.items):
-            return
-        inside = [url for (page, box), url in zip(details.link_boxes, details.link_targets)
-                  if any(ref.page_id == page and pymupdf.Rect(ref.bbox).intersects(pymupdf.Rect(box))
-                         for ref in section.source_reference)]
-        section.items = LinkTextResolver().section_items(section.items, list(dict.fromkeys(inside)))
-        listed = {bare(item) for item in section.items}
-        resume.contact.links = [u for u in resume.contact.links if bare(u) not in listed]
+    def _file_unnamed(resume: Resume, read: DocumentLines, content: SectionContent) -> None:
+        """Every line ends up somewhere: what no section cites is kept under ``unnamed``, not lost."""
+        used = {r[:3] for refs in content.headings.values() for r in refs}
+        for name in Resume.model_fields:
+            value = getattr(resume, name)
+            for holder in value if isinstance(value, list) else [value]:
+                used |= {(ref.page_id, ref.block_id, line) for ref in getattr(holder, "source_reference", [])
+                         for line in ref.line_ids}
+        # printed text already output in other words ("www.x.com" under contact) is not lost
+        shown = " ".join(str(v) for v in resume.model_dump().values()).casefold()
+        lost = [l for l in read.lines
+                if len(re.findall(r"\w", l.text)) >= 3 and l.text.strip().casefold() not in shown
+                and len(_TABLE_HEADER.findall(l.text)) < 3  # a table's column names are a heading
+                and not {r[:3] for r in ReferenceFactory.of_line(l)} & used]
+        if lost:
+            book = ReferenceBook.from_content(SectionContent())
+            for line in lost:
+                book.add("unnamed", ReferenceFactory.of_line(line))
+            resume.unnamed = UnnamedSection(items=[l.text for l in lost],
+                                            source_reference=book.for_section("unnamed"))
+
+    def _move_header_fields(self, header: List[str], sections: dict, book: ReferenceBook) -> List[str]:
+        """A "Fields:" or "Domain:" row under the name lists skills."""
+        kept = []
+        for text in header:
+            match = re.match(r"^(?:fields?|domains?)\s*:\s*(.+)$", text, re.I)
+            if not match:
+                kept.append(text)
+                continue
+            skills = sections.setdefault("skills", SkillsSection())
+            skills.items += [p.strip() for p in re.sub(r"(\w)- (\w)", r"\1\2", match[1]).split(",") if p.strip() and p.strip() not in skills.items]
+            book.add("skills", refs_of_text(text))
+        return kept
 
     def _move_header_address(self, header: List[str], contact: Contact, book: ReferenceBook,
                              read: DocumentLines, content: SectionContent) -> None:

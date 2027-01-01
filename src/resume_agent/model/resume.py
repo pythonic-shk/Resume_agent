@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_serial
 from resume_agent.model.sections import (AchievementsSection, CertificationSection, Contact, CourseworkSection,
                        EducationEntry, InterestsSection, LanguagesSection, LearningSection,
                        LinksSection, OtherSection, ProjectsSection, Profile, ReferenceSection,
-                       ResearchEntry, ResponsibilitiesSection, SkillsSection, SummarySection,
+                       ResearchEntry, ResponsibilitiesSection, SkillsSection, SummarySection, UnnamedSection,
                        WorkExperienceEntry)
 
 OTHER_PREFIX = "other: "
@@ -35,6 +35,7 @@ class Resume(BaseModel):
     responsibilities: Optional[ResponsibilitiesSection] = None
     reference: Optional[ReferenceSection] = None
     coursework: Optional[CourseworkSection] = None
+    unnamed: Optional[UnnamedSection] = None
     others: Dict[str, OtherSection] = Field(default_factory=dict, description="heading -> section")
     warnings: List[str] = Field(default_factory=list)
 

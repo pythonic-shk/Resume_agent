@@ -70,5 +70,7 @@ def ref(page=0, block=0, lines=(0,), bbox=(10.0, 10.0, 100.0, 30.0)) -> SourceRe
 
 # these two samples use "@example.com" addresses, which the validator flags as placeholders
 EXAMPLE_DOMAIN_CASES = ("two-column", "vivid-single")
+# cv1 is a "John Doe" sample with 555-01xx numbers: flagged as template content
+TEMPLATE_CASES = ("cv1",)
 # this sample repeats its school under the name, which the validator flags
 SCHOOL_IN_HEADER_CASES = ("resume_with_tables",)

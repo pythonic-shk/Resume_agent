@@ -31,6 +31,9 @@ class SplitAddressRepairer:
         return found
 
 
+_SCHOOL = re.compile(r"\b(?:university|institute|college|school)\b", re.I)
+
+
 class HeaderAddressFinder:
     """A location written under the name, with no "Contact" heading above it."""
 
@@ -38,4 +41,11 @@ class HeaderAddressFinder:
         self._places = places or PlaceMatcher()
 
     def find(self, header: Sequence[str]) -> Optional[str]:
-        return next((text for text in header[:10] if "|" not in text and self._places.is_place(text)), None)
+        for i, text in enumerate(header[:10]):
+            if "|" in text or not self._places.is_place(text):
+                continue
+            # a lone city under "Indian Institute of" / "Technology" is the end of a school's name
+            if "," not in text and any(_SCHOOL.search(t) for t in header[max(0, i - 3):i]):
+                continue
+            return text
+        return None

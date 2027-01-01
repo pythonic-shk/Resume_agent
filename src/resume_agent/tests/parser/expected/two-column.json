@@ -10,8 +10,7 @@
     "projects",
     "skills",
     "languages",
-    "certification",
-    "links"
+    "certification"
   ],
   "profile": {
     "name": "Sarah Chen",
@@ -28,7 +27,10 @@
     "links_optional": [
       "github.com/sarahchen-dev/promptdiff"
     ],
-    "links": []
+    "links": [
+      "https://linkedin.com/in/sarahchen-dev",
+      "https://github.com/sarahchen-dev"
+    ]
   },
   "lists": {
     "summary": {
@@ -81,12 +83,6 @@
       "excludes": [
         "linkedin",
         "University"
-      ]
-    },
-    "links": {
-      "items": [
-        "https://linkedin.com/in/sarahchen-dev",
-        "https://github.com/sarahchen-dev"
       ]
     }
   },

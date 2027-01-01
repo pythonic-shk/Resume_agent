@@ -5,6 +5,7 @@ from typing import Callable, Dict, Optional, Sequence, Tuple
 
 from pydantic import ValidationError
 
+from resume_agent.validator.rules.integrity import DocumentRule
 from resume_agent.model.resume import OTHER_PREFIX, RawResume, Resume
 from resume_agent.model.validation import Issue, Severity, Status, ValidatedSection, ValidationReport
 from resume_agent.validator.confidence import ConfidenceScorer
@@ -23,7 +24,8 @@ NOT_SECTIONS = ("warnings", "others")
 class ResumeValidator:
     def __init__(self, settings: ValidatorSettings, normalizer: TextNormalizer, provider_factory: ProviderFactory,
                  sections: SectionValidator, policy: StatusPolicy, resume_rules: Sequence[ResumeRule] = (),
-                 scorer: Optional[ConfidenceScorer] = None):
+                 scorer: Optional[ConfidenceScorer] = None, document_rules: Sequence[DocumentRule] = ()):
+        self._document_rules = list(document_rules)
         self._settings, self._normalizer, self._provider_factory = settings, normalizer, provider_factory
         self._sections, self._policy = sections, policy
         self._resume_rules, self._scorer = list(resume_rules), scorer or ConfidenceScorer(settings)
@@ -49,10 +51,15 @@ class ResumeValidator:
                 sections[name] = self._sections.validate(name, value, resume, checker, provider)
             refs = [r for s in sections.values() for r in self._references(s.value)]
             coverage = provider.coverage(refs)
-        issues = [i for rule in self._resume_rules for i in rule.check(coverage, self._settings)]
+            found = [i for rule in self._document_rules for i in rule.check(resume, provider)]
+        issues = [i for rule in self._resume_rules for i in rule.check(coverage, self._settings)] + found
+        confidence = self._scorer.resume(sections, coverage)
+        limit = min((self._settings.issue_caps.get(i.code, 100.0) for i in found), default=100.0)
+        if confidence and confidence.score > limit:
+            confidence = confidence.model_copy(update={"score": limit})
         return ValidationReport(source_file=raw.source_file, status=self._policy.resume(sections.values(), issues),
                                 sections=sections, issues=issues, versions=versions,
-                                confidence=self._scorer.resume(sections, coverage))
+                                confidence=confidence)
 
     @staticmethod
     def _references(value):

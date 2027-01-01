@@ -23,7 +23,10 @@ class PageFurnitureFilter:
             if margin[id(l)]:
                 pages.setdefault((margin[id(l)], self._key(l.text)), set()).add(l.page)
         kept, updated, seen = [], None, set()
+        marks = self._watermarks(lines, len(heights))
         for l in lines:
+            if id(l) in marks:
+                continue
             zone, text = margin[id(l)], l.text.strip()
             if not zone:
                 kept.append(l)
@@ -40,6 +43,17 @@ class PageFurnitureFilter:
             else:
                 kept.append(l)
         return kept, updated
+
+    def _watermarks(self, lines: Sequence[Line], pages: int) -> set:
+        """The same words at the same spot on every page: a watermark or stamp, not content."""
+        if pages < 2:
+            return set()
+        spots: Dict[tuple, list] = {}
+        for l in lines:
+            if len(l.text.strip()) >= 6:
+                spots.setdefault((self._key(l.text), round(l.bbox[0] / 5), round(l.bbox[1] / 5)), []).append(l)
+        return {id(l) for found in spots.values() if len({l.page for l in found}) == pages
+                and not self._zone(found[0], 842) for l in found}
 
     @staticmethod
     def _is_page_number(line: Line, zone: str, pages: int) -> bool:

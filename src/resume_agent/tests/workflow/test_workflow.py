@@ -8,7 +8,7 @@ pytest.importorskip("langgraph")
 from resume_agent.llm import LlmError, LlmFailure
 from resume_agent.llm.fake import FakeLlmClient
 from resume_agent.model.validation import ReviewOutcome, Status
-from resume_agent.tests.validator.helpers import EXAMPLE_DOMAIN_CASES, SCHOOL_IN_HEADER_CASES, CASES, SCANNED, pdf, with_data
+from resume_agent.tests.validator.helpers import TEMPLATE_CASES, EXAMPLE_DOMAIN_CASES, SCHOOL_IN_HEADER_CASES, CASES, SCANNED, pdf, with_data
 from resume_agent.tests.validator.review.faults import CASE, merge_jobs, swallow_education
 from resume_agent.validator.review import MergedJobsTask
 from resume_agent.workflow import cli
@@ -48,7 +48,7 @@ def test_clean_resumes_skip_the_model(case):
     fake = FakeLlmClient()
     report = build_workflow(fake).run(pdf(case))
     assert not fake.requests and not report.reviews
-    if case in EXAMPLE_DOMAIN_CASES + SCHOOL_IN_HEADER_CASES:  # a warning alone is nothing to ask a model about
+    if case in EXAMPLE_DOMAIN_CASES + SCHOOL_IN_HEADER_CASES + TEMPLATE_CASES:  # a warning alone is nothing to ask a model about
         assert report.status == Status.VALID_WITH_WARNINGS
         return
     assert report.status == Status.VALID and report.confidence.score == 100

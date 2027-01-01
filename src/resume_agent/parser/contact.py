@@ -141,6 +141,10 @@ class ContactExtractor:
         return unique
 
 
+_SITE = re.compile(r"\b(?:github|linked ?in|leet ?code|geeks ?for ?geeks|gfg|hacker ?rank|code ?chef|codeforces|"
+                   r"stack ?overflow|behance|dribbble|kaggle|twitter|facebook|instagram|portfolio|blog)\b", re.I)
+
+
 class ContactLeftovers:
     """What a contact block holds besides email, phone and links: the postal address, and personal
     details such as date of birth."""
@@ -148,8 +152,10 @@ class ContactLeftovers:
     def __init__(self, vocab: Vocabulary):
         self._vocab = vocab
 
-    def parse(self, lines: Iterable[str]) -> Tuple[Optional[str], Optional[List[str]]]:
+    def parse(self, lines: Iterable[str], links: Sequence[str] = ()) -> Tuple[Optional[str], Optional[List[str]]]:
         v = self._vocab
+        targets = " ".join(re.sub(r"^(https?://)?(www\.)?", "", u.casefold()) for u in links)
+        lines = [t for t in lines if not self._is_link_label(t, targets)]
         address, other = [], []
         for line in lines:
             rest = v.phone.sub("", v.url.sub("", v.email.sub("", line)))
@@ -161,3 +167,11 @@ class ContactLeftovers:
                                 rest, re.I)
             (other if personal else address).append(rest)
         return (", ".join(address) if address else None), (other or None)
+
+    @staticmethod
+    def _is_link_label(line: str, targets: str) -> bool:
+        """"GitHub /sohan" over a hyperlink that is already among the links."""
+        if _SITE.search(line):
+            return True
+        words = re.findall(r"\w{4,}", line.casefold())
+        return bool(targets and words and "," not in line and all(w in targets for w in words))

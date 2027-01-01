@@ -236,6 +236,17 @@ Samples (`tests/parser/resumes/`): 9 text resumes are `valid`, confidence 100; s
 
 ## 10. Known points to look at
 
+### 1 January 2027 (fifth round)
+- Owner's rules: every link goes to `contact`, there is no "Links" section (vocabulary changed; reverses the
+  earlier rule); "Fields"/"Domain" are skills; unclaimed text goes to `unnamed`.
+- `places.py` now confirms header lines with `pycountry` and `geonamescache` (new dependencies in
+  pyproject; `uv.lock` not regenerated).
+- Validator: `rules/anomalies.py` (section content, dates, entries) and `rules/integrity.py` (file-level:
+  hidden text, odd characters, template text, overlap, clipping, OCR confidence). Caps in `issue_caps`,
+  starting values. The reviewer sends nothing to a model when hidden text is found.
+- Not done: OCR-against-native box comparison, non-dictionary word ratio, watermark images.
+
+
 ### 30 December 2026 (fourth round)
 - Owner's rules: locations in the header go to `contact.address` (`resume_agent/places.py`); links are output
   as the address they open, not the printed text (`parser/link_targets.py`); "Research Interests" is

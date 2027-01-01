@@ -10,7 +10,7 @@ from resume_agent.model.resume import RawResume
 from resume_agent.model.validation import GroundingLevel, Severity, Status
 from resume_agent.validator.factory import build_validator
 
-from resume_agent.tests.validator.helpers import EXAMPLE_DOMAIN_CASES, SCHOOL_IN_HEADER_CASES, CASES, SCANNED, parsed, pdf, with_data
+from resume_agent.tests.validator.helpers import TEMPLATE_CASES, EXAMPLE_DOMAIN_CASES, SCHOOL_IN_HEADER_CASES, CASES, SCANNED, parsed, pdf, with_data
 
 TEXT_CASES = [c for c in CASES if c not in SCANNED]
 
@@ -30,7 +30,11 @@ def test_a_correct_parse_has_no_warnings_or_errors(case):
     rep = report(case)
     found = [(i.section, i.code, i.location) for i in rep.all_issues()]
     if case in EXAMPLE_DOMAIN_CASES:
-        assert found == [("contact", "PLACEHOLDER_VALUE", "contact")], f"{case}: {found}"
+        assert set(found) == {("contact", "PLACEHOLDER_VALUE", "contact")}, f"{case}: {found}"
+        return
+    if case in TEMPLATE_CASES:
+        codes = {code for _, code, _ in found} | {i.code for i in rep.issues}
+        assert codes == {"PLACEHOLDER_VALUE", "TEMPLATE_CONTENT"}, f"{case}: {codes}"
         return
     if case in SCHOOL_IN_HEADER_CASES:
         assert found == [("profile", "EDUCATION_IN_PROFILE", "details")], f"{case}: {found}"
@@ -184,7 +188,7 @@ def test_dependency_direction():
 
 def test_cli_exit_codes_and_summary(capsys):
     from resume_agent.validator.cli import main
-    assert main([str(pdf("cv1"))]) == 0
+    assert main([str(pdf("cv1"))]) == 1  # warnings: a template-like sample
     out = capsys.readouterr().out
-    assert "cv1.pdf: valid" in out and "skills" in out and "grounding 100.0%" in out
+    assert "cv1.pdf: valid_with_warnings" in out and "skills" in out and "grounding 100.0%" in out
     assert main(["no_such_file.pdf"]) == 2

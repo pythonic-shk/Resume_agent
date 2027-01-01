@@ -92,6 +92,10 @@ class SummarySection(ListSection):
     pass
 
 
+class UnnamedSection(ListSection):
+    """Text on the page that no section claimed."""
+
+
 class LinksSection(ListSection):
     pass
 

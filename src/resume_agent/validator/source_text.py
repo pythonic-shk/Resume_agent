@@ -1,4 +1,5 @@
 """Reading the PDF at the positions a section cites."""
+import io
 from abc import ABC, abstractmethod
 from pathlib import Path
 from urllib.parse import unquote
@@ -63,6 +64,23 @@ class SourceTextProvider(ABC):
     def link_targets(self, page_id: int) -> List[str]:
         """The addresses the page's hyperlinks open."""
         return []
+
+    def page_text(self, page_id: int) -> str:
+        return ""
+
+    def hidden_text(self, page_id: int) -> List[str]:
+        """Text on the page that a reader cannot see."""
+        return []
+
+    def overlapping_words(self, page_id: int) -> List[str]:
+        return []
+
+    def clipped_words(self, page_id: int) -> List[str]:
+        return []
+
+    def ocr_confidence(self, page_id: int) -> Optional[float]:
+        """Mean word confidence for a scanned page; ``None`` if the page has its own text."""
+        return None
 
     def close(self) -> None:
         pass
@@ -163,6 +181,62 @@ class PdfSourceTextProvider(SourceTextProvider):
 
     def link_targets(self, page_id: int) -> List[str]:
         return [unquote(link["uri"]) for link in self._doc[page_id].get_links() if link.get("uri")]
+
+    def page_text(self, page_id: int) -> str:
+        return self._doc[page_id].get_text()
+
+    def hidden_text(self, page_id: int) -> List[str]:
+        page = self._doc[page_id]
+        pictures = [pymupdf.Rect(i["bbox"]) for i in page.get_image_info()]
+        scanned = any(r.get_area() > 0.8 * page.rect.get_area() for r in pictures)  # has an OCR text layer
+        dark = [d["rect"] for d in page.get_drawings() if d.get("fill") and sum(d["fill"]) < 2.7]
+        found = []
+        for span in page.get_texttrace():
+            text = "".join(chr(c[0]) for c in span["chars"]).strip()
+            if len(text) < 3:
+                continue
+            box = pymupdf.Rect(span["bbox"])
+            middle = pymupdf.Point((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2)
+            white = (all(c > 0.95 for c in span["color"])
+                     and not any(r.contains(middle) for r in dark + pictures))
+            invisible = span["type"] == 3 or span.get("opacity", 1) == 0
+            if (invisible and not scanned) or span["size"] < 1.5 or white:
+                found.append(text)
+        return found
+
+    def overlapping_words(self, page_id: int) -> List[str]:
+        words = sorted(self._doc[page_id].get_text("words"), key=lambda w: w[1])
+        found = []
+        for i, a in enumerate(words):
+            box = pymupdf.Rect(a[:4])
+            for b in words[i + 1:]:
+                if b[1] > a[3]:
+                    break
+                shared = box & pymupdf.Rect(b[:4])
+                union = box.get_area() + pymupdf.Rect(b[:4]).get_area() - shared.get_area()
+                if a[4] != b[4] and not shared.is_empty and union and shared.get_area() / union > 0.5:
+                    found.append(f"{a[4]} / {b[4]}")
+        return found
+
+    def clipped_words(self, page_id: int) -> List[str]:
+        page = self._doc[page_id]
+        edge = page.rect + (-1, -1, 1, 1)
+        return [w[4] for w in page.get_text("words", flags=0) if not edge.contains(pymupdf.Rect(w[:4]))
+                and edge.intersects(pymupdf.Rect(w[:4]))]
+
+    def ocr_confidence(self, page_id: int) -> Optional[float]:
+        page = self._doc[page_id]
+        if page.get_text().strip():
+            return None
+        try:
+            import pytesseract
+            from PIL import Image
+            picture = Image.open(io.BytesIO(page.get_pixmap(dpi=200).tobytes("png")))
+            data = pytesseract.image_to_data(picture, output_type=pytesseract.Output.DICT)
+        except Exception:  # no OCR engine here: nothing can be said
+            return None
+        scores = [float(c) for c, t in zip(data["conf"], data["text"]) if t.strip() and float(c) >= 0]
+        return sum(scores) / len(scores) if scores else None
 
     def page_lines(self, page_id: int) -> List[PageLine]:
         lines = []

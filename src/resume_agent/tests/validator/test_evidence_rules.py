@@ -52,5 +52,5 @@ def test_every_capped_code_belongs_to_a_rule():
     from pathlib import Path
 
     import resume_agent.validator.rules.evidence as evidence
-    source = Path(evidence.__file__).read_text(encoding="utf-8")
+    source = "".join(f.read_text(encoding="utf-8") for f in Path(evidence.__file__).parent.glob("*.py"))
     assert all(re.search(f'"{code}"', source) for code in ValidatorSettings().issue_caps)
